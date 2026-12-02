@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-3 text-xs">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div>
+        <div class="text-sm font-semibold text-[var(--foreground)]">YouTube &rarr; Illustrated 3D Video Studio</div>
+        <div class="text-[var(--muted-foreground)]">Paste a YouTube link, configure voice &amp; speaker details, then copy into chat to launch.</div>
+      </div>
+      <span id="id-badge" class="shrink-0 px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono">Waiting for URL</span>
+    </div>
+
+    <div class="space-y-2.5">
+      <div>
+        <label for="yt-url" class="block font-medium text-[var(--foreground)] mb-1">YouTube Video or Livestream URL</label>
+        <input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/live/..."
+          class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="speaker" class="block font-medium text-[var(--foreground)] mb-1">Speaker Credit <span class="text-[var(--muted-foreground)] font-normal">(optional)</span></label>
+          <input id="speaker" type="text" placeholder="Auto-detect from video (e.g. Elder Rawchaa)"
+            class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+        <div>
+          <label for="pronounce" class="block font-medium text-[var(--foreground)] mb-1">Phonetic Pronunciation <span class="text-[var(--muted-foreground)] font-normal">(optional)</span></label>
+          <input id="pronounce" type="text" placeholder='e.g. Elder Ra-Cka ("Rah-kah")'
+            class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label for="voice" class="block font-medium text-[var(--foreground)] mb-1">Narrator Voice</label>
+          <select id="voice" class="w-full px-2 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <option value="older_baritone" selected>Older Compelling Baritone</option>
+            <option value="warm_narrator">Warm Modern Narrator</option>
+            <option value="passionate">Passionate Storyteller</option>
+            <option value="warm_female">Warm Female Narrator</option>
+          </select>
+        </div>
+        <div>
+          <label for="aspect" class="block font-medium text-[var(--foreground)] mb-1">Format</label>
+          <select id="aspect" class="w-full px-2 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <option value="16:9" selected>16:9 Widescreen (1080p)</option>
+            <option value="9:16">9:16 Vertical (Shorts/Reels)</option>
+          </select>
+        </div>
+        <div>
+          <label for="duration" class="block font-medium text-[var(--foreground)] mb-1">Target Length</label>
+          <select id="duration" class="w-full px-2 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+            <option value="~60 seconds" selected>~1 Minute (~60-68s)</option>
+            <option value="~45 seconds">~45 Seconds (Punchy)</option>
+            <option value="~90 seconds">~90 Seconds (Deep)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="notes" class="block font-medium text-[var(--foreground)] mb-1">Focus &amp; Creative Notes</label>
+        <input id="notes" type="text" value="Keep mention of who is delivering the message and stay focused on the actual message."
+          class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[var(--card-border)]">
+        <div class="flex items-center gap-4">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+            <input id="captions" type="checkbox" checked class="accent-[var(--primary)]" />
+            Word-synced captions
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+            <input id="github" type="checkbox" checked class="accent-[var(--primary)]" />
+            Push to GitHub &amp; share link
+          </label>
+        </div>
+
+        <button id="copy-btn" type="button"
+          class="px-3.5 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          Copy Launch Prompt
+        </button>
+      </div>
+    </div>
+
+    <div id="preview-wrap" class="hidden pt-1">
+      <pre id="prompt-out" class="p-2 rounded-md bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs whitespace-pre-wrap break-words"></pre>
+    </div>
+  </div>
+
+  <script>
+    const els = {
+      url: document.getElementById("yt-url"),
+      speaker: document.getElementById("speaker"),
+      pronounce: document.getElementById("pronounce"),
+      voice: document.getElementById("voice"),
+      aspect: document.getElementById("aspect"),
+      duration: document.getElementById("duration"),
+      notes: document.getElementById("notes"),
+      captions: document.getElementById("captions"),
+      github: document.getElementById("github"),
+      badge: document.getElementById("id-badge"),
+      btn: document.getElementById("copy-btn"),
+      wrap: document.getElementById("preview-wrap"),
+      out: document.getElementById("prompt-out"),
+    };
+
+    function extractId(val) {
+      const s = val.trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const pats = [/(?:v=|\/)([A-Za-z0-9_-]{11})(?:[?&/#]|$)/, /youtu\.be\/([A-Za-z0-9_-]{11})/, /youtube\.com\/(?:live|shorts|embed)\/([A-Za-z0-9_-]{11})/];
+      for (const p of pats) { const m = s.match(p); if (m) return m[1]; }
+      return null;
+    }
+
+    function buildPrompt() {
+      const url = els.url.value.trim() || "<PASTE_YOUTUBE_URL>";
+      const lines = [
+        `Run the youtube-illustrated-3d-video skill for this YouTube video:`,
+        `- YouTube URL: ${url}`,
+        `- Visual Style: Illustrated 3D (${els.aspect.value}, ${els.duration.value})`,
+        `- Voice Preset: ${els.voice.value}`,
+        `- Captions: ${els.captions.checked ? "on" : "off"}`,
+        `- Publish to GitHub: ${els.github.checked ? "yes (repo + GitHub Pages watch link + Release CDN)" : "no (local MP4 only)"}`,
+      ];
+      if (els.speaker.value.trim()) lines.push(`- Speaker Credit: ${els.speaker.value.trim()}`);
+      if (els.pronounce.value.trim()) lines.push(`- Pronounce Speaker Name As: ${els.pronounce.value.trim()}`);
+      if (els.notes.value.trim()) lines.push(`- Focus Notes: ${els.notes.value.trim()}`);
+      return lines.join("\n");
+    }
+
+    function sync() {
+      const id = extractId(els.url.value);
+      if (id) {
+        els.badge.textContent = `ID: ${id}`;
+        els.badge.style.color = "var(--success)";
+        els.badge.style.borderColor = "var(--success)";
+      } else if (els.url.value.trim()) {
+        els.badge.textContent = "Invalid YouTube URL";
+        els.badge.style.color = "var(--error)";
+        els.badge.style.borderColor = "var(--error)";
+      } else {
+        els.badge.textContent = "Waiting for URL";
+        els.badge.style.color = "var(--muted-foreground)";
+        els.badge.style.borderColor = "var(--card-border)";
+      }
+      els.out.textContent = buildPrompt();
+    }
+
+    Object.values(els).forEach((el) => {
+      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+        el.addEventListener("input", sync);
+        el.addEventListener("change", sync);
+      }
+    });
+
+    els.btn.addEventListener("click", async () => {
+      const text = buildPrompt();
+      els.wrap.classList.remove("hidden");
+      els.out.textContent = text;
+      try {
+        await navigator.clipboard.writeText(text);
+        els.btn.textContent = "Copied! Paste in Chat";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(els.out);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        els.btn.textContent = "Selected! Press Ctrl+C";
+      }
+      setTimeout(() => { els.btn.textContent = "Copy Launch Prompt"; }, 2200);
+    });
+
+    sync();
+  </script>
+</body>
+</html>

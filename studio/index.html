@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGI-2 Preview Workspace Studio · Sand.ai Aligned Open-Source Video Platform</title>
+  <meta name="description" content="Open-source Sand.ai MAGI-2-preview (114B MagiMoE) & YouTube Illustrated 3D video workspace with pre-choice cinematic prompts, pre-video studio settings, synchronized audio-video config, and one-click MP4 downloads." />
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: #0e1320;
+      --panel-2: #141b2d;
+      --panel-3: #1b243b;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(236, 188, 92, 0.34);
+      --gold: #ecbc5c;
+      --gold-hi: #f8d88e;
+      --cyan: #5eead4;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(236, 188, 92, 0.11), transparent 60%),
+        radial-gradient(800px 420px at 88% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+    }
+
+    /* Top Sand.ai-inspired Studio Nav */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 9, 15, 0.84);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-hi), #c88a24);
+      color: #090d16; font-weight: 900; font-size: 16px;
+      display: grid; place-items: center; letter-spacing: -0.04em;
+      box-shadow: 0 0 24px rgba(236, 188, 92, 0.35);
+    }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.01em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .nav-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+      text-decoration: none;
+    }
+    .pill.gold { border-color: var(--border-gold); color: var(--gold-hi); background: rgba(236, 188, 92, 0.08); }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .pill.warn .dot { background: var(--warn); }
+
+    /* Workspace Shell */
+    .shell {
+      max-width: 1420px; margin: 0 auto; padding: 22px 20px 64px;
+      display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+    }
+    .panel-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-hi); }
+    .panel-title small { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+
+    /* Pre-Video Settings Sidebar */
+    .sidebar { position: sticky; top: 72px; }
+    @media (max-width: 1080px) { .sidebar { position: static; } }
+    .setting-group { margin-bottom: 14px; }
+    .setting-group label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 600; color: #dbe4f3; margin-bottom: 6px;
+    }
+    .setting-group label span { color: var(--muted); font-weight: 400; font-family: Consolas, monospace; font-size: 11px; }
+
+    .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-grid.two { grid-template-columns: 1fr 1fr; }
+    .seg-grid.five { grid-template-columns: repeat(5, 1fr); }
+    .seg-btn {
+      padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .seg-btn:hover { border-color: var(--border-gold); color: var(--text); }
+    .seg-btn.active {
+      background: rgba(236, 188, 92, 0.16); border-color: var(--gold);
+      color: var(--gold-hi); box-shadow: inset 0 0 0 1px rgba(236, 188, 92, 0.2);
+    }
+
+    input[type="text"], input[type="url"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 104px; line-height: 1.5; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--border);
+      margin-bottom: 8px; font-size: 12px; cursor: pointer;
+    }
+    .toggle-row input { accent-color: var(--gold); width: 15px; height: 15px; }
+    .toggle-row small { display: block; color: var(--muted); font-size: 10.5px; }
+
+    details.advanced {
+      margin-top: 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(20, 27, 45, 0.65); padding: 10px 12px;
+    }
+    details.advanced summary {
+      cursor: pointer; font-size: 12px; font-weight: 600; color: var(--gold-hi);
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.advanced[open] summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* Tabs */
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all .15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(236, 188, 92, 0.22), rgba(236, 188, 92, 0.08));
+      border-color: var(--gold); color: var(--gold-hi);
+    }
+
+    /* Pre-Choice Cinematic Prompts Grid */
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 1280px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .preset-grid { grid-template-columns: 1fr; } }
+    .preset-card {
+      text-align: left; padding: 11px 12px; border-radius: 12px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      cursor: pointer; transition: transform .14s, border-color .14s, background .14s;
+      color: var(--text);
+    }
+    .preset-card:hover { transform: translateY(-2px); border-color: var(--border-gold); background: var(--panel-3); }
+    .preset-card.selected {
+      border-color: var(--gold); background: rgba(236, 188, 92, 0.12);
+      box-shadow: 0 0 0 1px rgba(236, 188, 92, 0.25);
+    }
+    .preset-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
+    .preset-name { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .preset-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; font-family: Consolas, monospace; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 700; text-decoration: none; transition: transform .14s, opacity .14s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.93; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-hi), #cf932a); color: #090d16; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--border-gold); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    .console-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: #080c16; border: 1px solid var(--border-gold); display: none;
+    }
+    .console-box.show { display: block; }
+    .console-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+    .console-pre {
+      max-height: 200px; overflow: auto; font-family: Consolas, monospace;
+      font-size: 11.5px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5;
+    }
+
+    /* Rendered Library & Download Center */
+    .lib-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 780px) { .lib-grid { grid-template-columns: 1fr; } }
+    .vid-card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .vid-card video { width: 100%; aspect-ratio: 16/9; background: #04070e; display: block; }
+    .vid-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .vid-title { font-family: Georgia, serif; font-size: 16.5px; font-weight: 700; }
+    .vid-info { font-size: 12px; color: var(--muted); }
+    .vid-info strong { color: var(--gold-hi); }
+    .vid-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hidden { display: none !important; }
+    .helper { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .spec-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted); font-family: Consolas, monospace;
+    }
+    .spec-strip strong { color: var(--gold-hi); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">M2</div>
+      <div>
+        <div class="brand-title">MAGI-2 Preview Workspace Studio</div>
+        <div class="brand-sub">Sand.ai <code>sand-ai/MAGI-2-preview</code> (114B MagiMoE · 6B Active) + YouTube Illustrated 3D Pipeline</div>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <span id="env-pill" class="pill warn"><span class="dot"></span><span id="env-text">Detecting backend...</span></span>
+      <a class="pill gold" href="https://huggingface.co/sand-ai/MAGI-2-preview" target="_blank" rel="noopener">Hugging Face Model Card</a>
+      <a class="pill" href="https://sand.ai/blog/magi-2-preview" target="_blank" rel="noopener">Sand.ai Tech Blog</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- LEFT SIDEBAR: Sand.ai MAGI-2 Pre-Video Workspace Settings -->
+    <aside class="panel sidebar">
+      <div class="panel-title">
+        <h2>Pre-Video Settings</h2>
+        <small>MAGI-2 Studio</small>
+      </div>
+
+      <div class="setting-group">
+        <label>Generation Mode <span id="lbl-mode">T2V</span></label>
+        <div class="seg-grid" id="mode-seg">
+          <button type="button" class="seg-btn active" data-val="t2v">Text-to-Video</button>
+          <button type="button" class="seg-btn" data-val="i2v">Image-to-Video</button>
+          <button type="button" class="seg-btn" data-val="youtube">YouTube &rarr; 3D</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>Quality Tier &amp; Config <span id="lbl-tier">1080p</span></label>
+        <div class="seg-grid two" id="tier-seg">
+          <button type="button" class="seg-btn active" data-val="1080p_refiner">1080p Refiner (2-Stage)</button>
+          <button type="button" class="seg-btn" data-val="512p_preview">512p Fast Preview</button>
+        </div>
+        <div class="helper" id="tier-note">Runs <code>configs/magi2_refiner.json</code>: 512p base &rarr; 1088&times;1920 refiner &rarr; exact output rescale.</div>
+      </div>
+
+      <div class="setting-group">
+        <label>Aspect Ratio <span id="lbl-dims">1920&times;1080</span></label>
+        <div class="seg-grid five" id="aspect-seg">
+          <button type="button" class="seg-btn active" data-val="16:9">16:9</button>
+          <button type="button" class="seg-btn" data-val="9:16">9:16</button>
+          <button type="button" class="seg-btn" data-val="1:1">1:1</button>
+          <button type="button" class="seg-btn" data-val="21:9">21:9</button>
+          <button type="button" class="seg-btn" data-val="4:3">4:3</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>Duration &amp; Frame Rate <span id="lbl-dur">10s · 25 fps</span></label>
+        <select id="set-duration">
+          <option value="10s_native" selected>10s Native Clip (MAGI-2 Preview @ 25 fps)</option>
+          <option value="60s_sequence">~60s Multi-Scene Sequence (6&times;10s / Illustrated 3D)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label>Preview Denoise Steps <span id="lbl-steps">32</span></label>
+        <input id="set-steps" type="range" min="12" max="60" value="32" />
+      </div>
+
+      <div class="setting-group">
+        <label>Refiner Denoise Steps <span id="lbl-rsteps">16</span></label>
+        <input id="set-rsteps" type="range" min="8" max="40" value="16" />
+      </div>
+
+      <div class="setting-group">
+        <label>Seed <span>deterministic</span></label>
+        <div style="display:flex; gap:6px;">
+          <input id="set-seed" type="number" value="42" min="0" max="2147483647" />
+          <button type="button" id="btn-rand-seed" class="btn btn-ghost btn-sm" title="Randomize seed">Dice</button>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <div>
+          <strong>Synchronized Native Audio</strong>
+          <small>Co-generate sound via <code>stable-audio-open-1.0</code></small>
+        </div>
+        <input id="set-audio" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <strong>Structured 10s Director JSON</strong>
+          <small>Wrap prompt in Sand.ai MAGI-2 enhanced caption schema</small>
+        </div>
+        <input id="set-structured" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <strong>Bit-Exact Deterministic MoE</strong>
+          <small>Sets <code>--deterministic</code> / <code>MAGI2_DETERMINISTIC=1</code></small>
+        </div>
+        <input id="set-det" type="checkbox" />
+      </label>
+
+      <details class="advanced">
+        <summary>Backend Execution &amp; VRAM Offload <span>&#9662;</span></summary>
+        <div class="setting-group">
+          <label>Inference Backend</label>
+          <select id="set-backend">
+            <option value="auto" selected>Auto (Remote / Local Cluster / Export)</option>
+            <option value="magi2_remote_endpoint">MAGI-2 Remote HTTP / HF Endpoint</option>
+            <option value="magi2_local_torchrun">Local CUDA Cluster (torchrun)</option>
+            <option value="illustrated_3d_local">Export MAGI-2 Bundle + Illustrated 3D</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Remote MAGI-2 Endpoint URL <span>optional</span></label>
+          <input id="set-endpoint" type="url" placeholder="https://your-magi2-endpoint/generate" />
+        </div>
+        <div class="setting-group">
+          <label>Bearer API Key <span>session only</span></label>
+          <input id="set-apikey" type="password" placeholder="hf_... or endpoint token" />
+        </div>
+        <div class="row-2">
+          <div class="setting-group">
+            <label>GPUs (<code>nproc</code>)</label>
+            <input id="set-nproc" type="number" value="8" min="1" max="16" />
+          </div>
+          <div class="setting-group">
+            <label>Text Enc Offload</label>
+            <select id="off-text">
+              <option value="cpu" selected>cpu</option>
+              <option value="roundtrip">roundtrip</option>
+              <option value="gpu">gpu</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="setting-group">
+            <label>Preview</label>
+            <select id="off-prev">
+              <option value="roundtrip" selected>roundtrip</option>
+              <option value="cpu">cpu</option>
+              <option value="gpu">gpu</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Refiner</label>
+            <select id="off-ref">
+              <option value="roundtrip" selected>roundtrip</option>
+              <option value="cpu">cpu</option>
+              <option value="gpu">gpu</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>VAE</label>
+            <select id="off-vae">
+              <option value="gpu" selected>gpu</option>
+              <option value="roundtrip">roundtrip</option>
+              <option value="cpu">cpu</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:0">
+          <label><code>MAGI2_CKPT_ROOT</code></label>
+          <input id="set-ckpt" type="text" value="./ckpt" />
+        </div>
+      </details>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <div class="main-col">
+      <!-- TOP WORKSPACE: Pre-Choice Cinematic Prompts + Prompt/YouTube Composer -->
+      <section class="panel">
+        <div class="panel-title">
+          <h2>Pre-Choice Cinematic Prompts &amp; Director Composer</h2>
+          <small>Click any preset to load prompt, camera &amp; audio cues</small>
+        </div>
+
+        <div class="preset-grid" id="preset-grid"></div>
+
+        <div class="spec-strip" id="live-spec">
+          <span>Model: <strong>sand-ai/MAGI-2-preview</strong></span> &middot;
+          <span>Stage: <strong id="spec-stage">1080p Refiner</strong></span> &middot;
+          <span>Output: <strong id="spec-res">1920&times;1080 @ 25fps</strong></span> &middot;
+          <span>Audio: <strong id="spec-audio">stable-audio-open-1.0 ON</strong></span>
+        </div>
+
+        <!-- Optional YouTube Intake Strip (shown in YouTube mode or anytime user wants YouTube input) -->
+        <div id="yt-section" class="hidden" style="margin-bottom:14px; padding:14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border-gold);">
+          <div class="row-2">
+            <div class="setting-group">
+              <label for="yt-url">YouTube Video or Livestream URL <span id="yt-id-tag">watch / live / youtu.be</span></label>
+              <input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/live/..." />
+            </div>
+            <div class="setting-group">
+              <label for="yt-voice">Narration Voice Preset</label>
+              <select id="yt-voice">
+                <option value="older_baritone" selected>Older Compelling Baritone (Christopher -11Hz)</option>
+                <option value="warm_narrator">Warm Modern Narrator (Andrew)</option>
+                <option value="passionate">Passionate Storyteller (Guy)</option>
+                <option value="warm_female">Warm Female Narrator (Ava)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-3">
+            <div class="setting-group" style="margin-bottom:0">
+              <label for="yt-speaker">Speaker Credit <span>optional</span></label>
+              <input id="yt-speaker" type="text" placeholder="Auto-detect (e.g. Elder Rawchaa)" />
+            </div>
+            <div class="setting-group" style="margin-bottom:0">
+              <label for="yt-pronounce">Phonetic Pronunciation <span>optional</span></label>
+              <input id="yt-pronounce" type="text" placeholder='e.g. Elder Rah-kah ("Ra-Cka")' />
+            </div>
+            <div class="setting-group" style="margin-bottom:0">
+              <label for="yt-org">Channel / Ministry <span>optional</span></label>
+              <input id="yt-org" type="text" placeholder="Auto-detect from channel" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional First-Frame I2V Anchor -->
+        <div id="i2v-section" class="hidden" style="margin-bottom:14px; padding:12px 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border-gold);">
+          <div class="setting-group" style="margin-bottom:0">
+            <label for="i2v-path">First-Frame Image Path or URL (I2V Anchor) <span>passed to --image</span></label>
+            <input id="i2v-path" type="text" placeholder="e.g. assets/scene_01.jpg or upload reference frame path" />
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="prompt-text">Director Prompt (Supports 10s Timeline Notation <code>[0s-3s] [3s-7s] [7s-10s]</code>) <span id="char-count">0 chars</span></label>
+          <textarea id="prompt-text" placeholder="Select a pre-choice cinematic prompt above or describe your scene, camera movement, lighting, and sound cues..."></textarea>
+        </div>
+
+        <div class="row-3">
+          <div class="setting-group" style="margin-bottom:0">
+            <label for="cam-dir">Camera Direction</label>
+            <input id="cam-dir" type="text" placeholder="Slow dolly-in with volumetric parallax" />
+          </div>
+          <div class="setting-group" style="margin-bottom:0">
+            <label for="light-dir">Lighting &amp; Palette</label>
+            <input id="light-dir" type="text" placeholder="Warm amber god-rays on midnight indigo" />
+          </div>
+          <div class="setting-group" style="margin-bottom:0">
+            <label for="audio-cue">Synchronized Audio Cue</label>
+            <input id="audio-cue" type="text" placeholder="Cello swell, wind ambience, subtle chimes" />
+          </div>
+        </div>
+
+        <div class="btn-bar">
+          <button type="button" id="btn-run" class="btn btn-gold">Run MAGI-2 Inference / Build Video</button>
+          <button type="button" id="btn-dl-script" class="btn btn-ghost">Download <code>run_magi2.sh</code></button>
+          <button type="button" id="btn-dl-json" class="btn btn-ghost">Download <code>magi2_samples.json</code></button>
+          <button type="button" id="btn-copy-prompt" class="btn btn-ghost">Copy Antigravity Skill Prompt</button>
+        </div>
+
+        <div id="console-box" class="console-box">
+          <div class="console-head">
+            <span id="console-stage">Preparing workspace...</span>
+            <span id="console-pill" style="color:var(--gold)">READY</span>
+          </div>
+          <pre id="console-logs" class="console-pre"></pre>
+          <div id="console-links" class="btn-bar" style="margin-top:10px; display:none;"></div>
+        </div>
+      </section>
+
+      <!-- BOTTOM WORKSPACE: Rendered Videos & One-Click Downloads -->
+      <section class="panel">
+        <div class="panel-title">
+          <h2>Rendered Video Library &amp; Downloads</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="lib-search" type="text" placeholder="Filter videos..." style="width:220px; padding:6px 10px; font-size:12px;" />
+            <button type="button" id="btn-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div id="lib-grid" class="lib-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const ASPECT_DIMS = {
+      "16:9": [1920, 1080],
+      "9:16": [1080, 1920],
+      "1:1": [1080, 1080],
+      "21:9": [2560, 1080],
+      "4:3": [1440, 1080],
+    };
+
+    const BUILTIN_PRESETS = [
+      {
+        id: "sacred-sanctuary",
+        name: "Sacred Sanctuary Illumination",
+        category: "Illustrated 3D · Spiritual",
+        mode: "i2v", aspect: "16:9", tier: "1080p_refiner",
+        camera: "Slow majestic dolly-in with gentle golden volumetric pan",
+        lighting: "Warm amber candlelight & diagonal cathedral god-rays on deep midnight indigo",
+        audio_cue: "Warm resonant cello swell, soft distant sanctuary ambience, gentle scroll rustle",
+        prompt: "Stylized Illustrated 3D cinema, blending sculptural Pixar volumetric depth with Arcane gouache brushstrokes. Inside a grand carved limestone sanctuary at twilight, warm golden shafts of sunlight sweep across towering arches toward an illuminated parchment scroll on a carved lectern as glowing golden dust motes drift upward. [0s-3s] Wide establishing dolly-in down the candlelit aisle. [3s-7s] Camera glides smoothly upward as golden sunbeams brighten across the open scroll and flickering menorah flames. [7s-10s] Subtle heroic push-in with floating amber embers drifting past the lens in shallow depth of field."
+      },
+      {
+        id: "inner-temple-mind",
+        name: "Inner Temple — Mind & Spirit",
+        category: "Illustrated 3D · Symbolic",
+        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        camera: "Slow vertical crane rise with serene orbital drift",
+        lighting: "Celestial golden beam descending through sapphire cosmic dusk",
+        audio_cue: "Deep cinematic sub-pad resolving into shimmering harp arpeggios and ethereal choir harmonics",
+        prompt: "Stylized Illustrated 3D portrait in three-quarter profile with painterly bronze-and-sapphire brushstrokes. Within the translucent luminous crown of the mind glows a miniature classical golden temple sanctuary, connected by flowing filaments of radiant spirit-light descending from heaven above. [0s-4s] Slow orbital glide around the serene silhouette as golden light threads awaken. [4s-8s] Camera rises smoothly toward the glowing temple crown as warm volumetric rays expand outward. [8s-10s] Peaceful luminous hold with drifting starlight embers."
+      },
+      {
+        id: "shield-of-joy",
+        name: "Storm vs. Shield of Joy",
+        category: "Illustrated 3D · Dramatic",
+        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        camera: "Tense steadycam push-in with subtle handheld micro-motion",
+        lighting: "Radiant golden hearth dome resisting cold midnight-indigo shadow storm",
+        audio_cue: "Low dramatic wind rumble colliding with a crystalline golden harmonic hum that swells in triumph",
+        prompt: "Stylized Illustrated 3D spiritual-warfare scene. At center, a warm lantern-lit stone courtyard cradles a bright golden orb of innocent joy inside a shimmering translucent dome of protective gold light. [0s-3s] Swirling midnight-indigo storm clouds and jagged shadow tendrils surge in from the outer frame. [3s-7s] The dark mist collides with the golden shield, rippling across the luminous barrier and dissolving into harmless embers. [7s-10s] The inner golden light flares brighter, pushing back the gloom as the camera glides confidently inward."
+      },
+      {
+        id: "alpine-dawn-temple",
+        name: "Alpine Dawn Mountain Temple",
+        category: "IMAX Aerial · Finale",
+        mode: "t2v", aspect: "21:9", tier: "1080p_refiner",
+        camera: "Sweeping reverse aerial crane pull-back above clearing cloud sea",
+        lighting: "Golden-hour dawn shaft piercing painted sapphire-and-amber clouds",
+        audio_cue: "Majestic sweeping orchestral strings, soft high-altitude mountain breeze, distant wingbeats",
+        prompt: "Epic Illustrated 3D wide cinema vista. A radiant golden limestone temple crowns a high mountain ridge above a soft rolling sea of clearing twilight clouds. [0s-3s] Close aerial skim past glowing temple colonnades bathed in warm sanctuary light. [3s-7s] Grand sweeping pull-back revealing the full mountain sanctuary as a towering golden dawn sunbeam breaks through painted clouds. [7s-10s] Distant birds glide across the sunlit horizon as golden embers rise into the calm sky."
+      },
+      {
+        id: "cyber-noir-rain",
+        name: "Cyber-Noir Rain Tracking",
+        category: "Anamorphic 35mm · Sci-Fi",
+        mode: "t2v", aspect: "21:9", tier: "1080p_refiner",
+        camera: "Low-angle anamorphic steadycam tracking shot with shallow bokeh",
+        lighting: "Cyan-and-amber neon reflections rippling across rain-slicked dark asphalt",
+        audio_cue: "Steady rain patter on pavement, distant city hum, rhythmic deep analog synth bass pulse",
+        prompt: "Cinematic anamorphic 35mm film aesthetic with subtle halation and wet atmospheric depth. A lone silhouette in a weathered trench coat walks down a rain-soaked neon alley shimmering with amber and teal reflections. [0s-4s] Low tracking shot gliding over puddles as raindrops create crisp concentric ripples. [4s-7s] Camera arcs around the traveler as volumetric steam rises from street grates illuminated by warm streetlamps. [7s-10s] Rack focus onto the glowing skyline towering through drifting rain mist."
+      },
+      {
+        id: "documentary-keynote",
+        name: "Documentary Keynote Tribute",
+        category: "Editorial Cinema · Tribute",
+        mode: "youtube", aspect: "16:9", tier: "1080p_refiner",
+        camera: "Dignified slow push-in with subtle filmic drift",
+        lighting: "Warm Rembrandt chiaroscuro key light with soft amber rim separation",
+        audio_cue: "Quiet reverent hall ambience, warm acoustic piano resonance, subtle page turn",
+        prompt: "Prestige documentary cinema with warm painterly color grading and natural film grain. A sunlit heritage auditorium filled with quiet anticipation; warm diagonal afternoon sunbeams illuminate an engraved wooden podium and open leather-bound book as dust motes float slowly in the air. [0s-4s] Slow deliberate dolly across carved oak pews toward the lit stage. [4s-8s] Gentle upward tilt into golden window shafts glowing through clerestory arches. [8s-10s] Calm composed frame with rich warm highlights ready for speaker attribution."
+      },
+      {
+        id: "storybook-lantern-village",
+        name: "Painterly Lantern Village",
+        category: "Arcane / Spider-Verse · 9:16",
+        mode: "t2v", aspect: "9:16", tier: "1080p_refiner",
+        camera: "Vertical crane glide ascending above glowing rooftop lanterns",
+        lighting: "Tactile gouache twilight cobalt sky with glowing honey-gold lanterns",
+        audio_cue: "Gentle wooden wind chimes, crackling cozy hearth fires, soft acoustic pluck melody",
+        prompt: "Hand-painted Illustrated 3D storybook animation with visible dry-brush gouache texture and sculptural depth. A hillside stone village awakens at dusk as dozens of warm golden paper lanterns float gently into the twilight indigo sky. [0s-3s] Camera weaves down a cobblestone lane glowing with warm doorway light. [3s-7s] Graceful upward crane follow as glowing lanterns drift skyward past terracotta roofs. [7s-10s] Wide vertical reveal of the constellation of rising lanterns reflecting on a tranquil bay below."
+      },
+      {
+        id: "oceanic-bioluminescence",
+        name: "Bioluminescent Deep-Sea",
+        category: "Nature Cinema · 3D",
+        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        camera: "Fluid underwater weightless glide tracking graceful motion",
+        lighting: "Electric cyan bioluminescent trails in deep velvety abyssal blue",
+        audio_cue: "Deep soothing underwater hydrophone resonance, distant whale-song harmonics, gentle bubble shimmer",
+        prompt: "Ultra-cinematic stylized 3D underwater cinematography. Two graceful giant manta rays glide effortlessly through clouds of glowing turquoise bioluminescent plankton in the deep midnight ocean. [0s-4s] Weightless tracking glide beside a sweeping wingtip igniting swirls of electric blue particles. [4s-8s] Camera pitches upward as faint silver moonlight beams pierce the ocean surface far above. [8s-10s] Wide poetic silhouette of the mantas vanishing into luminous golden-blue currents."
+      }
+    ];
+
+    const SHOWCASE_LIBRARY = [
+      {
+        project: "protect-the-temple-animation",
+        filename: "protect-the-temple-elder-rawchaa-v2.mp4",
+        title: "Protect the Temple — Mind, Body & Spirit",
+        speaker: "Elder Rawchaa · Gathering of Christ Church (GOCC)",
+        aspect: "16:9",
+        size_mb: 51.42,
+        youtube_url: "https://www.youtube.com/watch?v=RnvFXwgYNHk",
+        stream_url: "https://github.com/kingwize1/protect-the-temple-animation/releases/download/v2.0/protect-the-temple-elder-rawchaa-v2.mp4",
+        download_url: "https://github.com/kingwize1/protect-the-temple-animation/releases/download/v2.0/protect-the-temple-elder-rawchaa-v2.mp4",
+        poster_url: "https://raw.githubusercontent.com/kingwize1/protect-the-temple-animation/main/assets/scene_01.jpg",
+        has_project_json: false
+      }
+    ];
+
+    const state = {
+      mode: "t2v",
+      tier: "1080p_refiner",
+      aspect: "16:9",
+      selectedPreset: null,
+      hasLocalBackend: false,
+      presets: BUILTIN_PRESETS,
+      videos: SHOWCASE_LIBRARY.slice(),
+    };
+
+    function bindSegment(containerId, key, onChange) {
+      const el = $(containerId);
+      el.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          el.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = btn.dataset.val;
+          if (onChange) onChange(state[key]);
+          syncSpecStrip();
+        });
+      });
+    }
+
+    function setSegment(containerId, val) {
+      const el = $(containerId);
+      el.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === val));
+    }
+
+    function getWorkspaceSettings() {
+      const [w, h] = ASPECT_DIMS[state.aspect] || [1920, 1080];
+      const outW = state.tier === "512p_preview" ? (w >= h ? 896 : 512) : w;
+      const outH = state.tier === "512p_preview" ? (w >= h ? 512 : 896) : h;
+      return {
+        model: "sand-ai/MAGI-2-preview",
+        mode: state.mode,
+        tier: state.tier,
+        config: state.tier === "1080p_refiner" ? "configs/magi2_refiner.json" : "configs/magi2_preview.json",
+        aspect: state.aspect,
+        output_width: outW,
+        output_height: outH,
+        duration_mode: $("set-duration").value,
+        duration_seconds: 10,
+        fps: 25,
+        num_inference_steps: parseInt($("set-steps").value, 10),
+        refiner_num_inference_steps: parseInt($("set-rsteps").value, 10),
+        seed: parseInt($("set-seed").value || "42", 10),
+        generate_audio: $("set-audio").checked,
+        use_structured_caption: $("set-structured").checked,
+        deterministic: $("set-det").checked,
+        backend: $("set-backend").value,
+        endpoint_url: $("set-endpoint").value.trim(),
+        api_key: $("set-apikey").value.trim(),
+        nproc_per_node: parseInt($("set-nproc").value || "8", 10),
+        text_enc_offload: $("off-text").value,
+        preview_offload: $("off-prev").value,
+        refiner_offload: $("off-ref").value,
+        vae_offload: $("off-vae").value,
+        ckpt_root: $("set-ckpt").value.trim() || "./ckpt",
+        camera_motion: $("cam-dir").value.trim(),
+        lighting_style: $("light-dir").value.trim(),
+        audio_cue: $("audio-cue").value.trim(),
+      };
+    }
+
+    function syncSpecStrip() {
+      const s = getWorkspaceSettings();
+      $("lbl-mode").textContent = state.mode.toUpperCase();
+      $("lbl-tier").textContent = state.tier === "1080p_refiner" ? "1080p" : "512p";
+      $("lbl-dims").textContent = `${s.output_width}x${s.output_height}`;
+      $("lbl-dur").textContent = s.duration_mode === "10s_native" ? "10s · 25 fps" : "~60s Sequence";
+      $("lbl-steps").textContent = s.num_inference_steps;
+      $("lbl-rsteps").textContent = s.refiner_num_inference_steps;
+      $("tier-note").innerHTML = state.tier === "1080p_refiner"
+        ? "Runs <code>configs/magi2_refiner.json</code>: 512p base &rarr; 1088&times;1920 refiner &rarr; exact output rescale."
+        : "Runs <code>configs/magi2_preview.json</code>: fast single-stage 512p preview with synchronized audio.";
+      $("spec-stage").textContent = state.tier === "1080p_refiner" ? "1080p Refiner (2-Stage)" : "512p Preview";
+      $("spec-res").textContent = `${s.output_width}x${s.output_height} @ 25fps`;
+      $("spec-audio").textContent = s.generate_audio ? "stable-audio-open-1.0 ON" : "Muted";
+      $("yt-section").classList.toggle("hidden", state.mode !== "youtube");
+      $("i2v-section").classList.toggle("hidden", state.mode !== "i2v");
+      $("char-count").textContent = `${$("prompt-text").value.length} chars`;
+    }
+
+    function renderPresets() {
+      const grid = $("preset-grid");
+      grid.innerHTML = state.presets.map((p) => `
+        <button type="button" class="preset-card ${state.selectedPreset === p.id ? "selected" : ""}" data-id="${p.id}">
+          <div class="preset-cat">${p.category}</div>
+          <div class="preset-name">${p.name}</div>
+          <div class="preset-meta"><span>${p.mode.toUpperCase()}</span><span>${p.aspect} · 10s</span></div>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".preset-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = state.presets.find((x) => x.id === btn.dataset.id);
+          if (!p) return;
+          state.selectedPreset = p.id;
+          state.mode = p.mode;
+          state.aspect = p.aspect;
+          state.tier = p.tier || "1080p_refiner";
+          setSegment("mode-seg", state.mode);
+          setSegment("aspect-seg", state.aspect);
+          setSegment("tier-seg", state.tier);
+          $("prompt-text").value = p.prompt;
+          $("cam-dir").value = p.camera || "";
+          $("light-dir").value = p.lighting || "";
+          $("audio-cue").value = p.audio_cue || "";
+          renderPresets();
+          syncSpecStrip();
+        });
+      });
+    }
+
+    function buildClientArtifacts() {
+      const s = getWorkspaceSettings();
+      const rawPrompt = $("prompt-text").value.trim() || BUILTIN_PRESETS[0].prompt;
+      const captionObj = {
+        model: "sand-ai/MAGI-2-preview",
+        duration_seconds: 10,
+        fps: 25,
+        mode: s.mode,
+        camera_direction: s.camera_motion,
+        lighting_and_palette: s.lighting_style,
+        synchronized_audio: { enabled: s.generate_audio, audio_vae: "stable-audio-open-1.0", cue: s.audio_cue },
+        prompt: rawPrompt,
+      };
+      const samples = [{ prompt: s.use_structured_caption ? captionObj : rawPrompt, ...(s.mode === "i2v" && $("i2v-path").value.trim() ? { image: $("i2v-path").value.trim() } : {}) }];
+      const flags = [
+        `torchrun --nproc_per_node=${s.nproc_per_node} inference/pipeline/entry.py`,
+        `  --prompt-file magi2_samples.json`,
+        `  --config ${s.config}`,
+        `  --output ./renders`,
+        `  --seed ${s.seed}`,
+        `  --output-width ${s.output_width} --output-height ${s.output_height}`,
+        `  --num-inference-steps ${s.num_inference_steps}`,
+        ...(s.tier === "1080p_refiner" ? [`  --refiner-num-inference-steps ${s.refiner_num_inference_steps}`] : []),
+        ...(s.mode === "i2v" && $("i2v-path").value.trim() ? [`  --image "${$("i2v-path").value.trim()}"`] : []),
+        ...(s.deterministic ? [`  --deterministic`] : []),
+      ];
+      const runSh = [
+        "#!/usr/bin/env bash",
+        "# Generated by MAGI-2 Preview Workspace Studio",
+        "# Model: https://huggingface.co/sand-ai/MAGI-2-preview",
+        "set -euo pipefail",
+        `export MAGI2_CKPT_ROOT="${s.ckpt_root}"`,
+        `export MAGI2_TEXT_ENC_OFFLOAD_MODE="${s.text_enc_offload}"`,
+        `export MAGI2_PREVIEW_OFFLOAD_MODE="${s.preview_offload}"`,
+        `export MAGI2_REFINER_OFFLOAD_MODE="${s.refiner_offload}"`,
+        `export MAGI2_VAE_OFFLOAD_MODE="${s.vae_offload}"`,
+        `export MAGI2_DETERMINISTIC="${s.deterministic ? 1 : 0}"`,
+        "",
+        flags.join(" \\\n"),
+        ""
+      ].join("\n");
+      return { samplesJson: JSON.stringify(samples, null, 2), runSh, settings: s };
+    }
+
+    function downloadTextFile(filename, content, mime = "text/plain") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function showConsole(stage, pill, logs, linksHtml = "") {
+      $("console-box").classList.add("show");
+      $("console-stage").textContent = stage;
+      $("console-pill").textContent = pill;
+      $("console-pill").style.color = pill === "DONE" ? "var(--ok)" : (pill === "ERROR" ? "var(--err)" : "var(--gold)");
+      $("console-logs").textContent = logs;
+      const lEl = $("console-links");
+      if (linksHtml) { lEl.innerHTML = linksHtml; lEl.style.display = "flex"; }
+      else { lEl.style.display = "none"; }
+    }
+
+    async function pollLocalJob(jid) {
+      while (true) {
+        const res = await fetch(`/api/jobs/${jid}`);
+        const job = await res.json();
+        const logs = (job.logs || []).join("\n");
+        let links = "";
+        if (job.download_url) {
+          links += `<a class="btn btn-gold btn-sm" href="${job.download_url}" download>Download Rendered MP4</a>`;
+        }
+        if (job.bundle_downloads) {
+          links += `<a class="btn btn-ghost btn-sm" href="${job.bundle_downloads.run_sh}" download>Download run_magi2.sh</a>`;
+          links += `<a class="btn btn-ghost btn-sm" href="${job.bundle_downloads.samples}" download>Download magi2_samples.json</a>`;
+        }
+        showConsole(job.stage || job.status, (job.status || "").toUpperCase(), logs, links);
+        if (job.status === "done") { loadLibrary(); break; }
+        if (job.status === "error") break;
+        await new Promise((r) => setTimeout(r, 900));
+      }
+    }
+
+    $("btn-run").addEventListener("click", async () => {
+      const s = getWorkspaceSettings();
+      const prompt = $("prompt-text").value.trim();
+      if (!prompt && state.mode !== "youtube") {
+        showConsole("Select a pre-choice cinematic prompt or enter a prompt first.", "ERROR", "");
+        return;
+      }
+
+      // 1. Live Local Python Backend Mode
+      if (state.hasLocalBackend) {
+        if (state.mode === "youtube") {
+          const ytUrl = $("yt-url").value.trim();
+          if (!ytUrl) { showConsole("Paste a YouTube URL in the YouTube box first.", "ERROR", ""); return; }
+          const res = await fetch("/api/intake", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              youtube_url: ytUrl, speaker: $("yt-speaker").value.trim(),
+              pronounce: $("yt-pronounce").value.trim(), organization: $("yt-org").value.trim(),
+              voice_preset: $("yt-voice").value, aspect: s.aspect, captions: true,
+              prompt, magi2_settings: s,
+            }),
+          });
+          const d = await res.json();
+          if (d.job_id) pollLocalJob(d.job_id);
+          return;
+        }
+        const res = await fetch("/api/magi2/generate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: state.selectedPreset || "magi2-cinema",
+            prompt, first_frame_path: $("i2v-path").value.trim(), magi2_settings: s,
+          }),
+        });
+        const d = await res.json();
+        if (d.job_id) pollLocalJob(d.job_id);
+        return;
+      }
+
+      // 2. Standalone Browser Mode: Direct Remote MAGI-2 Endpoint OR Instant Cluster Bundle Export
+      if (s.endpoint_url) {
+        showConsole("Sending inference request to your Remote MAGI-2 Endpoint...", "RUNNING", `POST ${s.endpoint_url}\nModel: sand-ai/MAGI-2-preview\nOutput: ${s.output_width}x${s.output_height} @ 25fps`);
+        try {
+          const resp = await fetch(s.endpoint_url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(s.api_key ? { Authorization: `Bearer ${s.api_key}` } : {}) },
+            body: JSON.stringify({ model: "sand-ai/MAGI-2-preview", prompt, ...s }),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} from endpoint`);
+          const ctype = resp.headers.get("content-type") || "";
+          let videoUrl = "";
+          if (ctype.includes("video/")) {
+            const blob = await resp.blob();
+            videoUrl = URL.createObjectURL(blob);
+          } else {
+            const j = await resp.json();
+            videoUrl = j.video_url || j.output_url || "";
+          }
+          if (!videoUrl) throw new Error("Endpoint returned no video_url or MP4 stream.");
+          state.videos.unshift({
+            project: "magi2-remote", filename: `magi2-${Date.now()}.mp4`,
+            title: state.selectedPreset ? state.presets.find((x) => x.id === state.selectedPreset)?.name : "MAGI-2 Generated Clip",
+            speaker: "sand-ai/MAGI-2-preview", aspect: s.aspect, size_mb: "Remote",
+            stream_url: videoUrl, download_url: videoUrl, has_project_json: false,
+          });
+          renderLibrary();
+          showConsole("MAGI-2 video generated! Added to Library below.", "DONE", `Output ready: ${videoUrl}`, `<a class="btn btn-gold btn-sm" href="${videoUrl}" download="magi2-output.mp4">Download MP4</a>`);
+        } catch (err) {
+          showConsole("Remote endpoint call failed", "ERROR", String(err));
+        }
+        return;
+      }
+
+      // Standalone bundle export (zero GPU needed in browser!)
+      const { samplesJson, runSh } = buildClientArtifacts();
+      showConsole(
+        "MAGI-2 Preview Workspace Bundle Ready (Standalone Mode)",
+        "DONE",
+        `# Run on any 8xGPU host with sand-ai/MAGI-2-preview weights, OR connect a Remote MAGI-2 Endpoint in the left sidebar:\n\n${runSh}`,
+        `<button class="btn btn-gold btn-sm" onclick="window.__dlSh()">Download run_magi2.sh</button><button class="btn btn-ghost btn-sm" onclick="window.__dlJson()">Download magi2_samples.json</button>`
+      );
+      window.__dlSh = () => downloadTextFile("run_magi2.sh", runSh);
+      window.__dlJson = () => downloadTextFile("magi2_samples.json", samplesJson, "application/json");
+    });
+
+    $("btn-dl-script").addEventListener("click", () => downloadTextFile("run_magi2.sh", buildClientArtifacts().runSh));
+    $("btn-dl-json").addEventListener("click", () => downloadTextFile("magi2_samples.json", buildClientArtifacts().samplesJson, "application/json"));
+
+    $("btn-copy-prompt").addEventListener("click", async () => {
+      const s = getWorkspaceSettings();
+      const lines = [
+        "Run the youtube-illustrated-3d-video skill using MAGI-2 workspace settings:",
+        `- Model Backend: sand-ai/MAGI-2-preview (${s.mode.toUpperCase()}, ${s.tier}, ${s.aspect} ${s.output_width}x${s.output_height}, seed=${s.seed})`,
+        `- Native Audio (stable-audio-open-1.0): ${s.generate_audio ? "on" : "off"}`,
+        ...(state.mode === "youtube" && $("yt-url").value.trim() ? [
+          `- YouTube URL: ${$("yt-url").value.trim()}`,
+          `- Voice Preset: ${$("yt-voice").value}`,
+          ...($("yt-speaker").value.trim() ? [`- Speaker Credit: ${$("yt-speaker").value.trim()}`] : []),
+          ...($("yt-pronounce").value.trim() ? [`- Pronounce Speaker Name As: ${$("yt-pronounce").value.trim()}`] : []),
+        ] : []),
+        `- Director Prompt: ${$("prompt-text").value.trim()}`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        $("btn-copy-prompt").textContent = "Copied Launch Prompt!";
+        setTimeout(() => { $("btn-copy-prompt").textContent = "Copy Antigravity Skill Prompt"; }, 2000);
+      } catch {
+        showConsole("Copy this prompt into Antigravity Chat", "READY", lines);
+      }
+    });
+
+    function renderLibrary() {
+      const q = ($("lib-search").value || "").trim().toLowerCase();
+      const filtered = q ? state.videos.filter((v) => `${v.title} ${v.speaker} ${v.project} ${v.filename}`.toLowerCase().includes(q)) : state.videos;
+      const shown = filtered.slice(0, 18);
+      if (!shown.length) {
+        $("lib-grid").innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">No matching rendered videos found.</div>`;
+        return;
+      }
+      $("lib-grid").innerHTML = shown.map((v) => `
+        <article class="vid-card">
+          <video controls playsinline preload="metadata" ${v.poster_url ? `poster="${v.poster_url}"` : ""}>
+            <source src="${v.stream_url}" type="video/mp4" />
+          </video>
+          <div class="vid-body">
+            <div>
+              <div class="vid-title">${v.title}</div>
+              <div class="vid-info">
+                ${v.speaker ? `<strong>${v.speaker}</strong> &middot; ` : ""}${v.filename} &middot; ${v.size_mb} MB &middot; ${v.aspect}
+              </div>
+            </div>
+            <div class="vid-actions">
+              <a class="btn btn-gold btn-sm" href="${v.download_url}" download>Download 1080p MP4</a>
+              ${v.youtube_url ? `<a class="btn btn-ghost btn-sm" href="${v.youtube_url}" target="_blank" rel="noopener">Source YouTube</a>` : ""}
+              ${v.has_project_json && state.hasLocalBackend ? `<button class="btn btn-ghost btn-sm" data-rerender="${v.project}">Re-Render</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      $("lib-grid").querySelectorAll("[data-rerender]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const r = await fetch("/api/render", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ project: btn.dataset.rerender }),
+          });
+          const d = await r.json();
+          if (d.job_id) pollLocalJob(d.job_id);
+        });
+      });
+    }
+
+    async function loadLibrary() {
+      if (!state.hasLocalBackend) { renderLibrary(); return; }
+      try {
+        const res = await fetch("/api/library");
+        const d = await res.json();
+        state.videos = (d.videos && d.videos.length) ? d.videos : SHOWCASE_LIBRARY;
+      } catch {
+        state.videos = SHOWCASE_LIBRARY;
+      }
+      renderLibrary();
+    }
+
+    async function init() {
+      bindSegment("mode-seg", "mode");
+      bindSegment("tier-seg", "tier");
+      bindSegment("aspect-seg", "aspect");
+      ["set-duration", "set-steps", "set-rsteps", "set-audio", "set-structured", "set-det", "prompt-text"].forEach((id) => {
+        $(id).addEventListener("input", syncSpecStrip);
+        $(id).addEventListener("change", syncSpecStrip);
+      });
+      $("btn-rand-seed").addEventListener("click", () => {
+        $("set-seed").value = Math.floor(Math.random() * 2147483647);
+      });
+      $("lib-search").addEventListener("input", renderLibrary);
+      $("btn-refresh").addEventListener("click", loadLibrary);
+
+      // Select first cinematic preset by default
+      renderPresets();
+      document.querySelector(".preset-card")?.click();
+
+      // Detect whether running against local Python studio server or static GitHub Pages
+      try {
+        const hRes = await fetch("/api/magi2/status");
+        if (hRes.ok) {
+          const st = await hRes.json();
+          state.hasLocalBackend = true;
+          const pRes = await fetch("/api/magi2/presets");
+          if (pRes.ok) {
+            const pd = await pRes.json();
+            if (pd.presets?.length) { state.presets = pd.presets; renderPresets(); }
+          }
+          $("env-pill").classList.remove("warn");
+          $("env-text").textContent = st.has_nvidia_gpu
+            ? `Local MAGI-2 GPU (${st.gpu_count}x CUDA)`
+            : "Local Studio API Connected (Export / Remote / Illustrated 3D)";
+          await loadLibrary();
+          return;
+        }
+      } catch {}
+
+      $("env-text").textContent = "Standalone Web Mode (Remote Endpoint + Cluster Export + Showcase)";
+      renderLibrary();
+    }
+
+    init();
+  </script>
+</body>
+</html>
