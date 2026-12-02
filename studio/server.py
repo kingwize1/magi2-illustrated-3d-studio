@@ -292,7 +292,7 @@ def job_worker(job_id: str, action: str, payload: dict):
             )
             return
 
-        # YouTube intake + MAGI-2 pre-video workspace staging
+        # YouTube -> 3D Video (full end-to-end automated pipeline OR stage-only)
         url = payload["youtube_url"].strip()
         speaker = payload.get("speaker", "").strip()
         pronounce = payload.get("pronounce", "").strip()
@@ -303,13 +303,14 @@ def job_worker(job_id: str, action: str, payload: dict):
         notes = payload.get("notes", "").strip()
         magi2_settings = payload.get("magi2_settings") or {}
         cinematic_prompt = (payload.get("prompt") or "").strip()
+        auto_render = bool(payload.get("auto_render", action == "youtube_generate_3d"))
 
         tmp_slug = f"yt-{uuid.uuid4().hex[:6]}"
         tmp_dir = PROJECTS_ROOT / tmp_slug
         work_dir = tmp_dir / "work"
         work_dir.mkdir(parents=True, exist_ok=True)
 
-        set_job(job_id, status="running", stage="Fetching YouTube metadata & transcript...")
+        set_job(job_id, status="running", stage="1/5 Fetching YouTube metadata & transcript...")
         run_step(job_id, [sys.executable, "-B", str(SCRIPTS_DIR / "fetch_youtube.py"), url, "--out", str(work_dir)])
 
         meta = json.loads((work_dir / "video_meta.json").read_text(encoding="utf-8"))
@@ -327,7 +328,6 @@ def job_worker(job_id: str, action: str, payload: dict):
             (final_dir / sub).mkdir(parents=True, exist_ok=True)
         (final_dir / "project.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
-        # Also export aligned MAGI-2 bundle for the chosen pre-video settings
         manifest = magi2.export_magi2_bundle(
             final_dir / "work",
             cinematic_prompt or f"Illustrated 3D cinematic adaptation of {cfg['title']} by {cfg['speaker']}.",
@@ -335,6 +335,32 @@ def job_worker(job_id: str, action: str, payload: dict):
         )
         append_log(job_id, f"Created project folder: {final_dir}")
         append_log(job_id, f"Exported MAGI-2 workspace bundle: {manifest['run_script']}")
+
+        if auto_render:
+            set_job(job_id, stage="2/5 Building Illustrated 3D scene visuals...", project=final_slug)
+            run_step(job_id, [sys.executable, "-B", str(SCRIPTS_DIR / "generate_3d_scenes.py"), str(final_dir)])
+
+            set_job(job_id, stage="3/5 Synthesizing voiceover, word captions & cinematic score...")
+            run_step(job_id, [sys.executable, "-B", str(SCRIPTS_DIR / "narrate_and_mix.py"), str(final_dir)])
+
+            set_job(job_id, stage="4/5 Rendering 1080p 30fps Illustrated 3D MP4...")
+            run_step(job_id, [sys.executable, "-B", str(SCRIPTS_DIR / "render_illustrated_3d.py"), str(final_dir), "final"])
+
+            set_job(job_id, stage="5/5 Running automated audio/video QA...")
+            run_step(job_id, [sys.executable, "-B", str(SCRIPTS_DIR / "qa_verify.py"), str(final_dir)])
+
+            out_name = cfg["output_name"]
+            set_job(
+                job_id,
+                status="done",
+                stage="3D Video generated from YouTube link — ready to watch & download!",
+                project=final_slug,
+                project_dir=str(final_dir),
+                download_url=f"/api/download/{urllib.parse.quote(final_slug)}/{urllib.parse.quote(out_name)}",
+                stream_url=f"/api/video/{urllib.parse.quote(final_slug)}/{urllib.parse.quote(out_name)}",
+                manifest=manifest,
+            )
+            return
 
         prompt_lines = [
             "Run the youtube-illustrated-3d-video skill to finish this prepared MAGI-2 workspace project:",
@@ -489,6 +515,7 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
 
         action_map = {
             "/api/intake": "youtube_intake",
+            "/api/youtube/generate": "youtube_generate_3d",
             "/api/render": "render_existing",
             "/api/magi2/generate": "magi2_generate",
         }

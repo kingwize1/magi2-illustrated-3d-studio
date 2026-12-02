@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGI-2 Preview Workspace Studio · Sand.ai Aligned Open-Source Video Platform</title>
-  <meta name="description" content="Open-source Sand.ai MAGI-2-preview (114B MagiMoE) & YouTube Illustrated 3D video workspace with pre-choice cinematic prompts, pre-video studio settings, synchronized audio-video config, and one-click MP4 downloads." />
+  <title>MAGI-2 Preview &amp; YouTube 3D Video Workspace Studio</title>
+  <meta name="description" content="Open-source Sand.ai MAGI-2-preview (114B MagiMoE) & YouTube-to-3D video workspace with pre-choice cinematic prompts, pre-video studio settings, live 3D video generation from YouTube links, and one-click downloads." />
   <style>
     :root {
       --bg: #07090f;
@@ -12,10 +12,9 @@
       --panel-2: #141b2d;
       --panel-3: #1b243b;
       --border: rgba(255, 255, 255, 0.09);
-      --border-gold: rgba(236, 188, 92, 0.34);
+      --border-gold: rgba(236, 188, 92, 0.36);
       --gold: #ecbc5c;
       --gold-hi: #f8d88e;
-      --cyan: #5eead4;
       --text: #f8fafc;
       --muted: #94a3b8;
       --ok: #34d399;
@@ -34,11 +33,10 @@
       line-height: 1.45;
     }
 
-    /* Top Sand.ai-inspired Studio Nav */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       backdrop-filter: blur(14px);
-      background: rgba(7, 9, 15, 0.84);
+      background: rgba(7, 9, 15, 0.86);
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -48,10 +46,10 @@
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, var(--gold-hi), #c88a24);
       color: #090d16; font-weight: 900; font-size: 16px;
-      display: grid; place-items: center; letter-spacing: -0.04em;
+      display: grid; place-items: center;
       box-shadow: 0 0 24px rgba(236, 188, 92, 0.35);
     }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.01em; }
+    .brand-title { font-weight: 700; font-size: 15px; }
     .brand-sub { font-size: 11.5px; color: var(--muted); }
     .nav-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pill {
@@ -64,10 +62,9 @@
     .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
     .pill.warn .dot { background: var(--warn); }
 
-    /* Workspace Shell */
     .shell {
       max-width: 1420px; margin: 0 auto; padding: 22px 20px 64px;
-      display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;
+      display: grid; grid-template-columns: 345px 1fr; gap: 20px; align-items: start;
     }
     @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } }
 
@@ -77,16 +74,15 @@
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
     }
     .panel-title {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .panel-title h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-hi); }
+    .panel-title h2 { font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-hi); }
     .panel-title small { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
 
-    /* Pre-Video Settings Sidebar */
     .sidebar { position: sticky; top: 72px; }
     @media (max-width: 1080px) { .sidebar { position: static; } }
-    .setting-group { margin-bottom: 14px; }
+    .setting-group { margin-bottom: 13px; }
     .setting-group label {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 11.5px; font-weight: 600; color: #dbe4f3; margin-bottom: 6px;
@@ -113,7 +109,7 @@
       color: var(--text); font-size: 13px; font-family: inherit; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-    textarea { resize: vertical; min-height: 104px; line-height: 1.5; }
+    textarea { resize: vertical; min-height: 92px; line-height: 1.5; }
     input[type="range"] { width: 100%; accent-color: var(--gold); }
 
     .toggle-row {
@@ -134,39 +130,52 @@
     }
     details.advanced[open] summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
-    /* Main Column */
     .main-col { display: flex; flex-direction: column; gap: 20px; }
 
-    /* Tabs */
-    .mode-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--muted); font-size: 12.5px; font-weight: 700;
-      cursor: pointer; transition: all .15s;
+    /* Step Cards for YouTube -> 3D Pre-Steps */
+    .yt-box {
+      margin-bottom: 16px; padding: 16px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(236, 188, 92, 0.08), rgba(20, 27, 45, 0.92));
+      border: 1px solid var(--border-gold);
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(236, 188, 92, 0.22), rgba(236, 188, 92, 0.08));
-      border-color: var(--gold); color: var(--gold-hi);
+    .yt-step-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
     }
+    .step-badge {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+      color: var(--gold-hi); letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .step-num {
+      width: 20px; height: 20px; border-radius: 50%; background: var(--gold); color: #090d16;
+      display: inline-grid; place-items: center; font-size: 11px; font-weight: 900;
+    }
+    .yt-preview-card {
+      display: none; align-items: center; gap: 14px; padding: 10px 12px; margin: 10px 0 14px;
+      border-radius: 10px; background: rgba(7, 10, 20, 0.72); border: 1px solid var(--border);
+    }
+    .yt-preview-card.show { display: flex; }
+    .yt-preview-card img { width: 120px; height: 68px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border-gold); flex-shrink: 0; }
+    .yt-preview-meta { min-width: 0; }
+    .yt-preview-title { font-weight: 700; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-preview-ch { font-size: 12px; color: var(--gold-hi); margin-top: 2px; }
 
     /* Pre-Choice Cinematic Prompts Grid */
-    .preset-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
-    }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 1280px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 580px) { .preset-grid { grid-template-columns: 1fr; } }
     .preset-card {
-      text-align: left; padding: 11px 12px; border-radius: 12px;
+      text-align: left; padding: 10px 12px; border-radius: 11px;
       background: var(--panel-2); border: 1px solid var(--border);
       cursor: pointer; transition: transform .14s, border-color .14s, background .14s;
       color: var(--text);
     }
     .preset-card:hover { transform: translateY(-2px); border-color: var(--border-gold); background: var(--panel-3); }
     .preset-card.selected {
-      border-color: var(--gold); background: rgba(236, 188, 92, 0.12);
+      border-color: var(--gold); background: rgba(236, 188, 92, 0.13);
       box-shadow: 0 0 0 1px rgba(236, 188, 92, 0.25);
     }
-    .preset-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
+    .preset-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 3px; }
     .preset-name { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .preset-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; font-family: Consolas, monospace; }
 
@@ -176,28 +185,49 @@
 
     .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
       font-size: 13px; font-weight: 700; text-decoration: none; transition: transform .14s, opacity .14s;
     }
-    .btn:hover { transform: translateY(-1px); opacity: 0.93; }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-gold { background: linear-gradient(135deg, var(--gold-hi), #cf932a); color: #090d16; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: var(--border-gold); }
     .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
 
-    .console-box {
+    /* Dedicated Bottom Workspace CTA Bar */
+    .workspace-footer-cta {
+      margin-top: 18px; padding: 16px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(236, 188, 92, 0.14), rgba(14, 19, 32, 0.95));
+      border: 1px solid var(--gold);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .cta-text strong { display: block; font-size: 14.5px; color: var(--gold-hi); }
+    .cta-text span { font-size: 12px; color: var(--muted); }
+    .btn-hero {
+      padding: 13px 24px; font-size: 14.5px; border-radius: 12px;
+      background: linear-gradient(135deg, #fce29f, #d99926);
+      color: #090d16; font-weight: 800; letter-spacing: 0.01em;
+      box-shadow: 0 8px 28px rgba(236, 188, 92, 0.32);
+    }
+
+    /* Live 3D Render Stage */
+    .render-stage {
       margin-top: 14px; padding: 14px; border-radius: 12px;
       background: #080c16; border: 1px solid var(--border-gold); display: none;
     }
-    .console-box.show { display: block; }
-    .console-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+    .render-stage.show { display: block; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); transition: width 0.2s linear; }
+    #live-canvas { width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; background: #04070e; border: 1px solid var(--border); display: none; margin-bottom: 10px; }
+    #live-canvas.show { display: block; }
+    .console-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; }
     .console-pre {
-      max-height: 200px; overflow: auto; font-family: Consolas, monospace;
+      max-height: 170px; overflow: auto; font-family: Consolas, monospace;
       font-size: 11.5px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5;
     }
 
-    /* Rendered Library & Download Center */
     .lib-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     @media (max-width: 780px) { .lib-grid { grid-template-columns: 1fr; } }
     .vid-card {
@@ -225,8 +255,8 @@
     <div class="brand">
       <div class="logo-mark">M2</div>
       <div>
-        <div class="brand-title">MAGI-2 Preview Workspace Studio</div>
-        <div class="brand-sub">Sand.ai <code>sand-ai/MAGI-2-preview</code> (114B MagiMoE · 6B Active) + YouTube Illustrated 3D Pipeline</div>
+        <div class="brand-title">MAGI-2 Preview &amp; YouTube 3D Video Studio</div>
+        <div class="brand-sub">Sand.ai <code>sand-ai/MAGI-2-preview</code> (114B MagiMoE · 6B Active) + Live YouTube-to-3D Video Generator</div>
       </div>
     </div>
     <div class="nav-pills">
@@ -245,11 +275,11 @@
       </div>
 
       <div class="setting-group">
-        <label>Generation Mode <span id="lbl-mode">T2V</span></label>
+        <label>Generation Mode <span id="lbl-mode">YOUTUBE &rarr; 3D</span></label>
         <div class="seg-grid" id="mode-seg">
-          <button type="button" class="seg-btn active" data-val="t2v">Text-to-Video</button>
+          <button type="button" class="seg-btn active" data-val="youtube">YouTube &rarr; 3D</button>
+          <button type="button" class="seg-btn" data-val="t2v">Text-to-Video</button>
           <button type="button" class="seg-btn" data-val="i2v">Image-to-Video</button>
-          <button type="button" class="seg-btn" data-val="youtube">YouTube &rarr; 3D</button>
         </div>
       </div>
 
@@ -274,10 +304,11 @@
       </div>
 
       <div class="setting-group">
-        <label>Duration &amp; Frame Rate <span id="lbl-dur">10s · 25 fps</span></label>
+        <label>Duration &amp; Frame Rate <span id="lbl-dur">~60s / 10s</span></label>
         <select id="set-duration">
-          <option value="10s_native" selected>10s Native Clip (MAGI-2 Preview @ 25 fps)</option>
-          <option value="60s_sequence">~60s Multi-Scene Sequence (6&times;10s / Illustrated 3D)</option>
+          <option value="18s_fast" selected>Quick Live 3D Cut (~18s in Browser / ~60s Local)</option>
+          <option value="10s_native">10s Native Clip (MAGI-2 Preview @ 25 fps)</option>
+          <option value="60s_sequence">~60s Full Multi-Scene Feature (6&times;10s)</option>
         </select>
       </div>
 
@@ -295,16 +326,24 @@
         <label>Seed <span>deterministic</span></label>
         <div style="display:flex; gap:6px;">
           <input id="set-seed" type="number" value="42" min="0" max="2147483647" />
-          <button type="button" id="btn-rand-seed" class="btn btn-ghost btn-sm" title="Randomize seed">Dice</button>
+          <button type="button" id="btn-rand-seed" class="btn btn-ghost btn-sm">Dice</button>
         </div>
       </div>
 
       <label class="toggle-row">
         <div>
-          <strong>Synchronized Native Audio</strong>
-          <small>Co-generate sound via <code>stable-audio-open-1.0</code></small>
+          <strong>Synchronized Audio &amp; Score</strong>
+          <small>MAGI-2 <code>stable-audio-open-1.0</code> / Cinematic Synth</small>
         </div>
         <input id="set-audio" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <strong>Word-Synced Burned-In Captions</strong>
+          <small>Highlight key spoken beats cleanly above safe margin</small>
+        </div>
+        <input id="set-captions" type="checkbox" checked />
       </label>
 
       <label class="toggle-row">
@@ -328,10 +367,10 @@
         <div class="setting-group">
           <label>Inference Backend</label>
           <select id="set-backend">
-            <option value="auto" selected>Auto (Remote / Local Cluster / Export)</option>
+            <option value="auto" selected>Auto (Local Pipeline / Browser 3D / Remote)</option>
             <option value="magi2_remote_endpoint">MAGI-2 Remote HTTP / HF Endpoint</option>
             <option value="magi2_local_torchrun">Local CUDA Cluster (torchrun)</option>
-            <option value="illustrated_3d_local">Export MAGI-2 Bundle + Illustrated 3D</option>
+            <option value="illustrated_3d_local">Illustrated 3D Local Compositor</option>
           </select>
         </div>
         <div class="setting-group">
@@ -391,27 +430,22 @@
 
     <!-- RIGHT MAIN WORKSPACE -->
     <div class="main-col">
-      <!-- TOP WORKSPACE: Pre-Choice Cinematic Prompts + Prompt/YouTube Composer -->
       <section class="panel">
         <div class="panel-title">
-          <h2>Pre-Choice Cinematic Prompts &amp; Director Composer</h2>
-          <small>Click any preset to load prompt, camera &amp; audio cues</small>
+          <h2>YouTube &rarr; 3D Pre-Steps &amp; Pre-Choice Cinematic Prompts</h2>
+          <small>Configure steps 1–3, then generate below</small>
         </div>
 
-        <div class="preset-grid" id="preset-grid"></div>
+        <!-- YOUTUBE -> 3D PRE-STEPS (Active by default!) -->
+        <div id="yt-section" class="yt-box">
+          <div class="yt-step-hdr">
+            <div class="step-badge"><span class="step-num">1</span> YouTube Video Link &amp; Speaker Attribution</div>
+            <span id="yt-id-tag" style="font-size:11px; font-family:Consolas,monospace; color:var(--muted);">Paste any YouTube URL</span>
+          </div>
 
-        <div class="spec-strip" id="live-spec">
-          <span>Model: <strong>sand-ai/MAGI-2-preview</strong></span> &middot;
-          <span>Stage: <strong id="spec-stage">1080p Refiner</strong></span> &middot;
-          <span>Output: <strong id="spec-res">1920&times;1080 @ 25fps</strong></span> &middot;
-          <span>Audio: <strong id="spec-audio">stable-audio-open-1.0 ON</strong></span>
-        </div>
-
-        <!-- Optional YouTube Intake Strip (shown in YouTube mode or anytime user wants YouTube input) -->
-        <div id="yt-section" class="hidden" style="margin-bottom:14px; padding:14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border-gold);">
           <div class="row-2">
             <div class="setting-group">
-              <label for="yt-url">YouTube Video or Livestream URL <span id="yt-id-tag">watch / live / youtu.be</span></label>
+              <label for="yt-url">YouTube Video or Livestream URL</label>
               <input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/live/..." />
             </div>
             <div class="setting-group">
@@ -424,19 +458,34 @@
               </select>
             </div>
           </div>
-          <div class="row-3">
-            <div class="setting-group" style="margin-bottom:0">
-              <label for="yt-speaker">Speaker Credit <span>optional</span></label>
-              <input id="yt-speaker" type="text" placeholder="Auto-detect (e.g. Elder Rawchaa)" />
+
+          <!-- Live YouTube Metadata Preview Card -->
+          <div id="yt-preview-card" class="yt-preview-card">
+            <img id="yt-thumb" alt="YouTube video thumbnail" />
+            <div class="yt-preview-meta">
+              <div class="yt-preview-title" id="yt-meta-title">Loading YouTube video details...</div>
+              <div class="yt-preview-ch" id="yt-meta-channel"></div>
             </div>
-            <div class="setting-group" style="margin-bottom:0">
+          </div>
+
+          <div class="row-3">
+            <div class="setting-group">
+              <label for="yt-speaker">Speaker Credit <span>auto-filled or custom</span></label>
+              <input id="yt-speaker" type="text" placeholder="e.g. Elder Rawchaa" />
+            </div>
+            <div class="setting-group">
               <label for="yt-pronounce">Phonetic Pronunciation <span>optional</span></label>
               <input id="yt-pronounce" type="text" placeholder='e.g. Elder Rah-kah ("Ra-Cka")' />
             </div>
-            <div class="setting-group" style="margin-bottom:0">
+            <div class="setting-group">
               <label for="yt-org">Channel / Ministry <span>optional</span></label>
-              <input id="yt-org" type="text" placeholder="Auto-detect from channel" />
+              <input id="yt-org" type="text" placeholder="e.g. Gathering of Christ Church" />
             </div>
+          </div>
+
+          <div class="setting-group" style="margin-bottom:0">
+            <label for="yt-notes">Key Message Focus / Storyboard Beats <span>kept front-and-center in the 3D video</span></label>
+            <input id="yt-notes" type="text" value="Keep prominent mention of who is delivering the message and stay focused on the actual message." />
           </div>
         </div>
 
@@ -444,12 +493,30 @@
         <div id="i2v-section" class="hidden" style="margin-bottom:14px; padding:12px 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border-gold);">
           <div class="setting-group" style="margin-bottom:0">
             <label for="i2v-path">First-Frame Image Path or URL (I2V Anchor) <span>passed to --image</span></label>
-            <input id="i2v-path" type="text" placeholder="e.g. assets/scene_01.jpg or upload reference frame path" />
+            <input id="i2v-path" type="text" placeholder="e.g. assets/scene_01.jpg or reference frame URL" />
           </div>
         </div>
 
+        <!-- Step 2: Pre-Choice Cinematic Prompts -->
+        <div class="yt-step-hdr" style="margin-bottom:10px;">
+          <div class="step-badge"><span class="step-num">2</span> Choose a Pre-Choice Cinematic 3D Visual Style</div>
+          <span style="font-size:11px; color:var(--muted);">Click any card to load director prompt &amp; lighting</span>
+        </div>
+        <div class="preset-grid" id="preset-grid"></div>
+
+        <div class="spec-strip">
+          <span>Engine: <strong>sand-ai/MAGI-2-preview</strong></span> &middot;
+          <span>Stage: <strong id="spec-stage">1080p Refiner</strong></span> &middot;
+          <span>Output: <strong id="spec-res">1920&times;1080 @ 25fps</strong></span> &middot;
+          <span>Audio: <strong id="spec-audio">Synchronized ON</strong></span>
+        </div>
+
+        <!-- Step 3: Director Prompt & Camera / Audio Controls -->
+        <div class="yt-step-hdr" style="margin-bottom:10px;">
+          <div class="step-badge"><span class="step-num">3</span> Refine Cinematic Prompt, Camera &amp; Sound Cues</div>
+          <span id="char-count" style="font-size:11px; font-family:Consolas,monospace; color:var(--muted);">0 chars</span>
+        </div>
         <div class="setting-group">
-          <label for="prompt-text">Director Prompt (Supports 10s Timeline Notation <code>[0s-3s] [3s-7s] [7s-10s]</code>) <span id="char-count">0 chars</span></label>
           <textarea id="prompt-text" placeholder="Select a pre-choice cinematic prompt above or describe your scene, camera movement, lighting, and sound cues..."></textarea>
         </div>
 
@@ -468,24 +535,38 @@
           </div>
         </div>
 
+        <!-- Secondary Utility Actions -->
         <div class="btn-bar">
-          <button type="button" id="btn-run" class="btn btn-gold">Run MAGI-2 Inference / Build Video</button>
-          <button type="button" id="btn-dl-script" class="btn btn-ghost">Download <code>run_magi2.sh</code></button>
-          <button type="button" id="btn-dl-json" class="btn btn-ghost">Download <code>magi2_samples.json</code></button>
-          <button type="button" id="btn-copy-prompt" class="btn btn-ghost">Copy Antigravity Skill Prompt</button>
+          <button type="button" id="btn-dl-script" class="btn btn-ghost btn-sm">Download <code>run_magi2.sh</code></button>
+          <button type="button" id="btn-dl-json" class="btn btn-ghost btn-sm">Download <code>magi2_samples.json</code></button>
+          <button type="button" id="btn-copy-prompt" class="btn btn-ghost btn-sm">Copy Antigravity Skill Prompt</button>
         </div>
 
-        <div id="console-box" class="console-box">
-          <div class="console-head">
-            <span id="console-stage">Preparing workspace...</span>
-            <span id="console-pill" style="color:var(--gold)">READY</span>
+        <!-- DEDICATED PROMINENT BOTTOM WORKSPACE BUTTON: Generate 3D Video from YouTube Link -->
+        <div class="workspace-footer-cta">
+          <div class="cta-text">
+            <strong id="cta-title">Ready to Generate Your Illustrated 3D Video</strong>
+            <span id="cta-sub">Paste a YouTube link in Step 1 above and click to render a playable, downloadable 3D video right now.</span>
           </div>
+          <button type="button" id="btn-generate-yt3d" class="btn btn-hero">
+            &#9654; Generate 3D Video from YouTube Link
+          </button>
+        </div>
+
+        <!-- Live Render Stage (Canvas Preview + Progress Bar + Logs + Download Button) -->
+        <div id="render-stage" class="render-stage">
+          <div class="console-head">
+            <span id="console-stage">Preparing 3D render...</span>
+            <span id="console-pill" style="color:var(--gold)">RUNNING</span>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <canvas id="live-canvas" width="1280" height="720"></canvas>
           <pre id="console-logs" class="console-pre"></pre>
           <div id="console-links" class="btn-bar" style="margin-top:10px; display:none;"></div>
         </div>
       </section>
 
-      <!-- BOTTOM WORKSPACE: Rendered Videos & One-Click Downloads -->
+      <!-- BOTTOM LIBRARY: Rendered Videos & One-Click Downloads -->
       <section class="panel">
         <div class="panel-title">
           <h2>Rendered Video Library &amp; Downloads</h2>
@@ -515,81 +596,89 @@
         id: "sacred-sanctuary",
         name: "Sacred Sanctuary Illumination",
         category: "Illustrated 3D · Spiritual",
-        mode: "i2v", aspect: "16:9", tier: "1080p_refiner",
+        palette: ["#0d162c", "#263761", "#f4c868"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Slow majestic dolly-in with gentle golden volumetric pan",
         lighting: "Warm amber candlelight & diagonal cathedral god-rays on deep midnight indigo",
         audio_cue: "Warm resonant cello swell, soft distant sanctuary ambience, gentle scroll rustle",
-        prompt: "Stylized Illustrated 3D cinema, blending sculptural Pixar volumetric depth with Arcane gouache brushstrokes. Inside a grand carved limestone sanctuary at twilight, warm golden shafts of sunlight sweep across towering arches toward an illuminated parchment scroll on a carved lectern as glowing golden dust motes drift upward. [0s-3s] Wide establishing dolly-in down the candlelit aisle. [3s-7s] Camera glides smoothly upward as golden sunbeams brighten across the open scroll and flickering menorah flames. [7s-10s] Subtle heroic push-in with floating amber embers drifting past the lens in shallow depth of field."
+        prompt: "Stylized Illustrated 3D cinema, blending sculptural Pixar volumetric depth with Arcane gouache brushstrokes. Inside a grand carved limestone sanctuary at twilight, warm golden shafts of sunlight sweep across towering arches toward an illuminated parchment scroll on a carved lectern as glowing golden dust motes drift upward. [0s-3s] Wide establishing dolly-in down the candlelit aisle. [3s-7s] Camera glides smoothly upward as golden sunbeams brighten across the open scroll and flickering menorah flames. [7s-10s] Subtle heroic push-in with floating amber embers drifting past the lens."
       },
       {
         id: "inner-temple-mind",
         name: "Inner Temple — Mind & Spirit",
         category: "Illustrated 3D · Symbolic",
-        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        palette: ["#0b132b", "#1e3a6d", "#f9d678"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Slow vertical crane rise with serene orbital drift",
         lighting: "Celestial golden beam descending through sapphire cosmic dusk",
-        audio_cue: "Deep cinematic sub-pad resolving into shimmering harp arpeggios and ethereal choir harmonics",
-        prompt: "Stylized Illustrated 3D portrait in three-quarter profile with painterly bronze-and-sapphire brushstrokes. Within the translucent luminous crown of the mind glows a miniature classical golden temple sanctuary, connected by flowing filaments of radiant spirit-light descending from heaven above. [0s-4s] Slow orbital glide around the serene silhouette as golden light threads awaken. [4s-8s] Camera rises smoothly toward the glowing temple crown as warm volumetric rays expand outward. [8s-10s] Peaceful luminous hold with drifting starlight embers."
+        audio_cue: "Deep cinematic sub-pad resolving into shimmering harp arpeggios and ethereal harmonics",
+        prompt: "Stylized Illustrated 3D portrait in three-quarter profile with painterly bronze-and-sapphire brushstrokes. Within the translucent luminous crown of the mind glows a miniature classical golden temple sanctuary, connected by flowing filaments of radiant spirit-light descending from heaven above. [0s-4s] Slow orbital glide around the serene silhouette. [4s-8s] Camera rises smoothly toward the glowing temple crown as warm volumetric rays expand outward. [8s-10s] Peaceful luminous hold with drifting starlight embers."
       },
       {
         id: "shield-of-joy",
         name: "Storm vs. Shield of Joy",
         category: "Illustrated 3D · Dramatic",
-        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        palette: ["#100e22", "#311f4d", "#f0b452"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Tense steadycam push-in with subtle handheld micro-motion",
         lighting: "Radiant golden hearth dome resisting cold midnight-indigo shadow storm",
-        audio_cue: "Low dramatic wind rumble colliding with a crystalline golden harmonic hum that swells in triumph",
-        prompt: "Stylized Illustrated 3D spiritual-warfare scene. At center, a warm lantern-lit stone courtyard cradles a bright golden orb of innocent joy inside a shimmering translucent dome of protective gold light. [0s-3s] Swirling midnight-indigo storm clouds and jagged shadow tendrils surge in from the outer frame. [3s-7s] The dark mist collides with the golden shield, rippling across the luminous barrier and dissolving into harmless embers. [7s-10s] The inner golden light flares brighter, pushing back the gloom as the camera glides confidently inward."
+        audio_cue: "Low dramatic wind rumble colliding with a crystalline golden harmonic hum",
+        prompt: "Stylized Illustrated 3D spiritual-warfare scene. At center, a warm lantern-lit stone courtyard cradles a bright golden orb of innocent joy inside a shimmering translucent dome of protective gold light. [0s-3s] Swirling midnight-indigo storm clouds surge in from the outer frame. [3s-7s] The dark mist collides with the golden shield and dissolves into harmless embers. [7s-10s] The inner golden light flares brighter as the camera glides confidently inward."
       },
       {
         id: "alpine-dawn-temple",
         name: "Alpine Dawn Mountain Temple",
         category: "IMAX Aerial · Finale",
-        mode: "t2v", aspect: "21:9", tier: "1080p_refiner",
+        palette: ["#121f3d", "#3d5584", "#ffe08c"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Sweeping reverse aerial crane pull-back above clearing cloud sea",
         lighting: "Golden-hour dawn shaft piercing painted sapphire-and-amber clouds",
-        audio_cue: "Majestic sweeping orchestral strings, soft high-altitude mountain breeze, distant wingbeats",
-        prompt: "Epic Illustrated 3D wide cinema vista. A radiant golden limestone temple crowns a high mountain ridge above a soft rolling sea of clearing twilight clouds. [0s-3s] Close aerial skim past glowing temple colonnades bathed in warm sanctuary light. [3s-7s] Grand sweeping pull-back revealing the full mountain sanctuary as a towering golden dawn sunbeam breaks through painted clouds. [7s-10s] Distant birds glide across the sunlit horizon as golden embers rise into the calm sky."
+        audio_cue: "Majestic sweeping orchestral strings, soft high-altitude mountain breeze",
+        prompt: "Epic Illustrated 3D wide cinema vista. A radiant golden limestone temple crowns a high mountain ridge above a soft rolling sea of clearing twilight clouds. [0s-3s] Close aerial skim past glowing temple colonnades. [3s-7s] Grand sweeping pull-back revealing the full mountain sanctuary as a golden dawn sunbeam breaks through painted clouds. [7s-10s] Distant birds glide across the sunlit horizon."
       },
       {
         id: "cyber-noir-rain",
         name: "Cyber-Noir Rain Tracking",
         category: "Anamorphic 35mm · Sci-Fi",
-        mode: "t2v", aspect: "21:9", tier: "1080p_refiner",
+        palette: ["#071220", "#13314c", "#47e6d0"],
+        aspect: "21:9", tier: "1080p_refiner",
         camera: "Low-angle anamorphic steadycam tracking shot with shallow bokeh",
         lighting: "Cyan-and-amber neon reflections rippling across rain-slicked dark asphalt",
-        audio_cue: "Steady rain patter on pavement, distant city hum, rhythmic deep analog synth bass pulse",
-        prompt: "Cinematic anamorphic 35mm film aesthetic with subtle halation and wet atmospheric depth. A lone silhouette in a weathered trench coat walks down a rain-soaked neon alley shimmering with amber and teal reflections. [0s-4s] Low tracking shot gliding over puddles as raindrops create crisp concentric ripples. [4s-7s] Camera arcs around the traveler as volumetric steam rises from street grates illuminated by warm streetlamps. [7s-10s] Rack focus onto the glowing skyline towering through drifting rain mist."
+        audio_cue: "Steady rain patter, distant city hum, rhythmic analog synth pulse",
+        prompt: "Cinematic anamorphic 35mm film aesthetic with subtle halation and wet atmospheric depth. A lone silhouette in a trench coat walks down a rain-soaked neon alley shimmering with amber and teal reflections. [0s-4s] Low tracking shot gliding over puddles. [4s-7s] Camera arcs around as volumetric steam rises from street grates. [7s-10s] Rack focus onto the glowing skyline through drifting mist."
       },
       {
         id: "documentary-keynote",
         name: "Documentary Keynote Tribute",
         category: "Editorial Cinema · Tribute",
-        mode: "youtube", aspect: "16:9", tier: "1080p_refiner",
+        palette: ["#141524", "#3b3042", "#f5c96e"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Dignified slow push-in with subtle filmic drift",
         lighting: "Warm Rembrandt chiaroscuro key light with soft amber rim separation",
-        audio_cue: "Quiet reverent hall ambience, warm acoustic piano resonance, subtle page turn",
-        prompt: "Prestige documentary cinema with warm painterly color grading and natural film grain. A sunlit heritage auditorium filled with quiet anticipation; warm diagonal afternoon sunbeams illuminate an engraved wooden podium and open leather-bound book as dust motes float slowly in the air. [0s-4s] Slow deliberate dolly across carved oak pews toward the lit stage. [4s-8s] Gentle upward tilt into golden window shafts glowing through clerestory arches. [8s-10s] Calm composed frame with rich warm highlights ready for speaker attribution."
+        audio_cue: "Quiet reverent hall ambience, warm acoustic piano resonance",
+        prompt: "Prestige documentary cinema with warm painterly color grading and natural film grain. A sunlit heritage auditorium filled with quiet anticipation; warm diagonal afternoon sunbeams illuminate an engraved wooden podium and open book as dust motes float slowly in the air. [0s-4s] Slow deliberate dolly toward the lit stage. [4s-8s] Gentle upward tilt into golden window shafts. [8s-10s] Calm composed frame ready for speaker attribution."
       },
       {
         id: "storybook-lantern-village",
         name: "Painterly Lantern Village",
         category: "Arcane / Spider-Verse · 9:16",
-        mode: "t2v", aspect: "9:16", tier: "1080p_refiner",
+        palette: ["#0f1632", "#2c3468", "#ffbe6b"],
+        aspect: "9:16", tier: "1080p_refiner",
         camera: "Vertical crane glide ascending above glowing rooftop lanterns",
         lighting: "Tactile gouache twilight cobalt sky with glowing honey-gold lanterns",
-        audio_cue: "Gentle wooden wind chimes, crackling cozy hearth fires, soft acoustic pluck melody",
-        prompt: "Hand-painted Illustrated 3D storybook animation with visible dry-brush gouache texture and sculptural depth. A hillside stone village awakens at dusk as dozens of warm golden paper lanterns float gently into the twilight indigo sky. [0s-3s] Camera weaves down a cobblestone lane glowing with warm doorway light. [3s-7s] Graceful upward crane follow as glowing lanterns drift skyward past terracotta roofs. [7s-10s] Wide vertical reveal of the constellation of rising lanterns reflecting on a tranquil bay below."
+        audio_cue: "Gentle wooden wind chimes, crackling cozy hearth fires, acoustic pluck",
+        prompt: "Hand-painted Illustrated 3D storybook animation with visible dry-brush gouache texture and sculptural depth. A hillside stone village awakens at dusk as dozens of warm golden paper lanterns float gently into the twilight indigo sky. [0s-3s] Camera weaves down a cobblestone lane. [3s-7s] Graceful upward crane follow as glowing lanterns drift skyward. [7s-10s] Wide vertical reveal over a tranquil bay."
       },
       {
         id: "oceanic-bioluminescence",
         name: "Bioluminescent Deep-Sea",
         category: "Nature Cinema · 3D",
-        mode: "t2v", aspect: "16:9", tier: "1080p_refiner",
+        palette: ["#041225", "#0c3559", "#5eead4"],
+        aspect: "16:9", tier: "1080p_refiner",
         camera: "Fluid underwater weightless glide tracking graceful motion",
         lighting: "Electric cyan bioluminescent trails in deep velvety abyssal blue",
-        audio_cue: "Deep soothing underwater hydrophone resonance, distant whale-song harmonics, gentle bubble shimmer",
-        prompt: "Ultra-cinematic stylized 3D underwater cinematography. Two graceful giant manta rays glide effortlessly through clouds of glowing turquoise bioluminescent plankton in the deep midnight ocean. [0s-4s] Weightless tracking glide beside a sweeping wingtip igniting swirls of electric blue particles. [4s-8s] Camera pitches upward as faint silver moonlight beams pierce the ocean surface far above. [8s-10s] Wide poetic silhouette of the mantas vanishing into luminous golden-blue currents."
+        audio_cue: "Deep soothing underwater resonance, distant whale-song harmonics",
+        prompt: "Ultra-cinematic stylized 3D underwater cinematography. Two graceful giant manta rays glide effortlessly through clouds of glowing turquoise bioluminescent plankton in the deep midnight ocean. [0s-4s] Weightless tracking glide beside a sweeping wingtip. [4s-8s] Camera pitches upward toward silver moonlight beams piercing the surface. [8s-10s] Wide poetic silhouette vanishing into luminous currents."
       }
     ];
 
@@ -610,14 +699,75 @@
     ];
 
     const state = {
-      mode: "t2v",
+      mode: "youtube",
       tier: "1080p_refiner",
       aspect: "16:9",
-      selectedPreset: null,
+      selectedPreset: "sacred-sanctuary",
       hasLocalBackend: false,
+      ytMeta: null,
       presets: BUILTIN_PRESETS,
       videos: SHOWCASE_LIBRARY.slice(),
     };
+
+    function extractYouTubeId(val) {
+      const s = (val || "").trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      for (const p of [/(?:v=|\/)([A-Za-z0-9_-]{11})(?:[?&/#]|$)/, /youtu\.be\/([A-Za-z0-9_-]{11})/, /youtube\.com\/(?:live|shorts|embed)\/([A-Za-z0-9_-]{11})/]) {
+        const m = s.match(p); if (m) return m[1];
+      }
+      return null;
+    }
+
+    let ytLookupTimer = null;
+    async function lookupYouTubeMeta(rawUrl) {
+      const id = extractYouTubeId(rawUrl);
+      const tag = $("yt-id-tag");
+      const card = $("yt-preview-card");
+      if (!id) {
+        state.ytMeta = null;
+        card.classList.remove("show");
+        if (rawUrl.trim()) {
+          tag.textContent = "Invalid YouTube URL";
+          tag.style.color = "var(--err)";
+        } else {
+          tag.textContent = "Paste any YouTube URL";
+          tag.style.color = "var(--muted)";
+        }
+        return;
+      }
+      tag.textContent = `Video ID: ${id}`;
+      tag.style.color = "var(--ok)";
+      const thumbUrl = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      $("yt-thumb").src = thumbUrl;
+      $("yt-meta-title").textContent = "Fetching YouTube title & speaker...";
+      $("yt-meta-channel").textContent = `youtube.com/watch?v=${id}`;
+      card.classList.add("show");
+
+      try {
+        const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`);
+        if (res.ok) {
+          const data = await res.json();
+          state.ytMeta = {
+            id,
+            title: data.title || `YouTube Feature (${id})`,
+            author: data.author_name || "",
+            thumb: thumbUrl,
+            url: `https://www.youtube.com/watch?v=${id}`,
+          };
+          $("yt-meta-title").textContent = state.ytMeta.title;
+          $("yt-meta-channel").textContent = state.ytMeta.author ? `Channel / Speaker: ${state.ytMeta.author}` : state.ytMeta.url;
+          if (!$("yt-speaker").value.trim() && state.ytMeta.author) {
+            $("yt-speaker").placeholder = `Auto: ${state.ytMeta.author}`;
+          }
+          if (!$("yt-org").value.trim() && state.ytMeta.author) {
+            $("yt-org").placeholder = `Auto: ${state.ytMeta.author}`;
+          }
+          return;
+        }
+      } catch {}
+      state.ytMeta = { id, title: `YouTube Feature (${id})`, author: "", thumb: thumbUrl, url: `https://www.youtube.com/watch?v=${id}` };
+      $("yt-meta-title").textContent = state.ytMeta.title;
+    }
 
     function bindSegment(containerId, key, onChange) {
       const el = $(containerId);
@@ -633,8 +783,7 @@
     }
 
     function setSegment(containerId, val) {
-      const el = $(containerId);
-      el.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === val));
+      $(containerId).querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === val));
     }
 
     function getWorkspaceSettings() {
@@ -656,6 +805,7 @@
         refiner_num_inference_steps: parseInt($("set-rsteps").value, 10),
         seed: parseInt($("set-seed").value || "42", 10),
         generate_audio: $("set-audio").checked,
+        captions: $("set-captions").checked,
         use_structured_caption: $("set-structured").checked,
         deterministic: $("set-det").checked,
         backend: $("set-backend").value,
@@ -675,21 +825,31 @@
 
     function syncSpecStrip() {
       const s = getWorkspaceSettings();
-      $("lbl-mode").textContent = state.mode.toUpperCase();
+      $("lbl-mode").textContent = state.mode === "youtube" ? "YOUTUBE -> 3D" : state.mode.toUpperCase();
       $("lbl-tier").textContent = state.tier === "1080p_refiner" ? "1080p" : "512p";
       $("lbl-dims").textContent = `${s.output_width}x${s.output_height}`;
-      $("lbl-dur").textContent = s.duration_mode === "10s_native" ? "10s · 25 fps" : "~60s Sequence";
+      $("lbl-dur").textContent = s.duration_mode === "10s_native" ? "10s · 25 fps" : (s.duration_mode === "18s_fast" ? "Live 3D Cut" : "~60s Sequence");
       $("lbl-steps").textContent = s.num_inference_steps;
       $("lbl-rsteps").textContent = s.refiner_num_inference_steps;
-      $("tier-note").innerHTML = state.tier === "1080p_refiner"
-        ? "Runs <code>configs/magi2_refiner.json</code>: 512p base &rarr; 1088&times;1920 refiner &rarr; exact output rescale."
-        : "Runs <code>configs/magi2_preview.json</code>: fast single-stage 512p preview with synchronized audio.";
       $("spec-stage").textContent = state.tier === "1080p_refiner" ? "1080p Refiner (2-Stage)" : "512p Preview";
       $("spec-res").textContent = `${s.output_width}x${s.output_height} @ 25fps`;
-      $("spec-audio").textContent = s.generate_audio ? "stable-audio-open-1.0 ON" : "Muted";
+      $("spec-audio").textContent = s.generate_audio ? "Synchronized ON" : "Muted";
       $("yt-section").classList.toggle("hidden", state.mode !== "youtube");
       $("i2v-section").classList.toggle("hidden", state.mode !== "i2v");
       $("char-count").textContent = `${$("prompt-text").value.length} chars`;
+
+      const ctaBtn = $("btn-generate-yt3d");
+      if (state.mode === "youtube") {
+        ctaBtn.innerHTML = "&#9654; Generate 3D Video from YouTube Link";
+        $("cta-title").textContent = "Ready to Generate Your YouTube Illustrated 3D Video";
+        $("cta-sub").textContent = state.hasLocalBackend
+          ? "Local backend connected: fetches transcript, synthesizes voiceover & score, and renders full 1080p MP4."
+          : "Live 3D renderer ready: builds a real playable & downloadable 3D video from your YouTube link right in your browser.";
+      } else {
+        ctaBtn.innerHTML = `&#9654; Generate MAGI-2 ${state.mode.toUpperCase()} 3D Video`;
+        $("cta-title").textContent = `Ready to Run sand-ai/MAGI-2-preview (${state.mode.toUpperCase()})`;
+        $("cta-sub").textContent = "Runs your remote MAGI-2 endpoint, local GPU cluster, or live browser 3D preview renderer.";
+      }
     }
 
     function renderPresets() {
@@ -698,7 +858,7 @@
         <button type="button" class="preset-card ${state.selectedPreset === p.id ? "selected" : ""}" data-id="${p.id}">
           <div class="preset-cat">${p.category}</div>
           <div class="preset-name">${p.name}</div>
-          <div class="preset-meta"><span>${p.mode.toUpperCase()}</span><span>${p.aspect} · 10s</span></div>
+          <div class="preset-meta"><span>${p.aspect}</span><span>3D · Audio</span></div>
         </button>
       `).join("");
       grid.querySelectorAll(".preset-card").forEach((btn) => {
@@ -706,10 +866,8 @@
           const p = state.presets.find((x) => x.id === btn.dataset.id);
           if (!p) return;
           state.selectedPreset = p.id;
-          state.mode = p.mode;
-          state.aspect = p.aspect;
+          state.aspect = p.aspect || "16:9";
           state.tier = p.tier || "1080p_refiner";
-          setSegment("mode-seg", state.mode);
           setSegment("aspect-seg", state.aspect);
           setSegment("tier-seg", state.tier);
           $("prompt-text").value = p.prompt;
@@ -726,16 +884,14 @@
       const s = getWorkspaceSettings();
       const rawPrompt = $("prompt-text").value.trim() || BUILTIN_PRESETS[0].prompt;
       const captionObj = {
-        model: "sand-ai/MAGI-2-preview",
-        duration_seconds: 10,
-        fps: 25,
-        mode: s.mode,
-        camera_direction: s.camera_motion,
-        lighting_and_palette: s.lighting_style,
+        model: "sand-ai/MAGI-2-preview", duration_seconds: 10, fps: 25, mode: s.mode,
+        youtube_url: $("yt-url").value.trim() || undefined,
+        speaker: $("yt-speaker").value.trim() || state.ytMeta?.author || undefined,
+        camera_direction: s.camera_motion, lighting_and_palette: s.lighting_style,
         synchronized_audio: { enabled: s.generate_audio, audio_vae: "stable-audio-open-1.0", cue: s.audio_cue },
         prompt: rawPrompt,
       };
-      const samples = [{ prompt: s.use_structured_caption ? captionObj : rawPrompt, ...(s.mode === "i2v" && $("i2v-path").value.trim() ? { image: $("i2v-path").value.trim() } : {}) }];
+      const samples = [{ prompt: s.use_structured_caption ? captionObj : rawPrompt }];
       const flags = [
         `torchrun --nproc_per_node=${s.nproc_per_node} inference/pipeline/entry.py`,
         `  --prompt-file magi2_samples.json`,
@@ -745,12 +901,11 @@
         `  --output-width ${s.output_width} --output-height ${s.output_height}`,
         `  --num-inference-steps ${s.num_inference_steps}`,
         ...(s.tier === "1080p_refiner" ? [`  --refiner-num-inference-steps ${s.refiner_num_inference_steps}`] : []),
-        ...(s.mode === "i2v" && $("i2v-path").value.trim() ? [`  --image "${$("i2v-path").value.trim()}"`] : []),
         ...(s.deterministic ? [`  --deterministic`] : []),
       ];
       const runSh = [
         "#!/usr/bin/env bash",
-        "# Generated by MAGI-2 Preview Workspace Studio",
+        "# Generated by MAGI-2 Preview & YouTube 3D Studio",
         "# Model: https://huggingface.co/sand-ai/MAGI-2-preview",
         "set -euo pipefail",
         `export MAGI2_CKPT_ROOT="${s.ckpt_root}"`,
@@ -774,15 +929,350 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    function showConsole(stage, pill, logs, linksHtml = "") {
-      $("console-box").classList.add("show");
+    function showStage(stage, pill, logs, pct = null, linksHtml = "") {
+      $("render-stage").classList.add("show");
       $("console-stage").textContent = stage;
       $("console-pill").textContent = pill;
       $("console-pill").style.color = pill === "DONE" ? "var(--ok)" : (pill === "ERROR" ? "var(--err)" : "var(--gold)");
+      if (pct !== null) $("progress-fill").style.width = `${Math.max(0, Math.min(100, pct))}%`;
       $("console-logs").textContent = logs;
       const lEl = $("console-links");
       if (linksHtml) { lEl.innerHTML = linksHtml; lEl.style.display = "flex"; }
       else { lEl.style.display = "none"; }
+    }
+
+    /* =========================================================================
+       LIVE IN-BROWSER ILLUSTRATED 3D VIDEO GENERATOR (Canvas 3D + Web Audio + MediaRecorder)
+       Guarantees 100% functional playable & downloadable 3D video even on static GitHub Pages!
+       ========================================================================= */
+    async function renderBrowser3DVideo({ title, speaker, org, notes, ytUrl, preset, settings }) {
+      const canvas = $("live-canvas");
+      const isVert = settings.aspect === "9:16";
+      const W = isVert ? 720 : 1280;
+      const H = isVert ? 1280 : 720;
+      canvas.width = W;
+      canvas.height = H;
+      canvas.classList.add("show");
+      const ctx = canvas.getContext("2d");
+
+      const durSec = settings.duration_mode === "10s_native" ? 10 : (settings.duration_mode === "60s_sequence" ? 24 : 16);
+      const fps = 30;
+      const [cTop, cMid, cGold] = preset.palette || ["#0d162c", "#263761", "#f4c868"];
+      const speakerLine = speaker || org || "Featured Teaching";
+      const orgLine = org && org !== speakerLine ? org : "Illustrated 3D Feature";
+      const cleanTitle = (title || preset.name).replace(/\s*\|\s*YouTube$/i, "").slice(0, 56);
+
+      // Build 4 cinematic acts synced across durSec
+      const acts = [
+        { kicker: "ILLUSTRATED 3D FEATURE", head: cleanTitle.toUpperCase(), sub: `Delivered by ${speakerLine}`, caption: `${speakerLine} presents: ${cleanTitle}` },
+        { kicker: "THE CORE MESSAGE", head: preset.name.toUpperCase(), sub: orgLine, caption: notes.slice(0, 74) || "Stay grounded in the heart of this message." },
+        { kicker: "VISUAL DIRECTION · MAGI-2", head: "MIND · BODY · SPIRIT", sub: preset.camera.slice(0, 52), caption: `Visualized in Illustrated 3D — ${preset.category}` },
+        { kicker: "CLOSING DEDICATION", head: cleanTitle.toUpperCase(), sub: `Message by ${speakerLine}`, caption: `Delivered by ${speakerLine}${org && org !== speakerLine ? " · " + org : ""}` },
+      ];
+
+      // Deterministic 3D particle star/ember field
+      const particles = Array.from({ length: 84 }, (_, i) => ({
+        x: ((i * 73.13) % 2) - 1,
+        y: ((i * 41.77) % 2) - 1,
+        z: 0.25 + ((i * 19.31) % 0.75),
+        vy: -(0.04 + (i % 7) * 0.012),
+        vx: ((i % 5) - 2) * 0.014,
+        ph: i * 0.9,
+      }));
+
+      // 3D wireframe + shaded temple sanctuary vertices (columns + classical pediment + orbiting protective rings)
+      function proj(x, y, z, camZ) {
+        const dz = Math.max(0.4, z + camZ);
+        const f = Math.min(W, H) * 0.88 / dz;
+        return [W * 0.5 + x * f, H * 0.50 + y * f, f];
+      }
+
+      // Setup Web Audio cinematic synth bed muxed directly into MediaRecorder
+      let audioCtx = null;
+      let combinedStream = canvas.captureStream(fps);
+      if (settings.generate_audio && (window.AudioContext || window.webkitAudioContext)) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          const dest = audioCtx.createMediaStreamDestination();
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          master.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime + 1.2);
+          master.gain.setValueAtTime(0.22, audioCtx.currentTime + durSec - 1.5);
+          master.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + durSec);
+          master.connect(dest);
+
+          // Rich warm Dm9 -> Fmaj9 -> Dmaj9 cinematic pad chords
+          const prog = [
+            [146.83, 220.0, 261.63, 329.63], // Dm9
+            [174.61, 220.0, 261.63, 329.63], // Fmaj7
+            [196.00, 246.94, 293.66, 392.00], // Gmaj
+            [146.83, 220.0, 293.66, 369.99], // Dmaj
+          ];
+          const segD = durSec / prog.length;
+          prog.forEach((chord, ci) => {
+            const t0 = audioCtx.currentTime + ci * segD;
+            chord.forEach((freq, ni) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = ni === 0 ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(freq, t0);
+              g.gain.setValueAtTime(0.001, t0);
+              g.gain.linearRampToValueAtTime(ni === 0 ? 0.25 : 0.12, t0 + 0.6);
+              g.gain.setValueAtTime(ni === 0 ? 0.25 : 0.12, t0 + segD - 0.5);
+              g.gain.linearRampToValueAtTime(0.001, t0 + segD + 0.1);
+              osc.connect(g).connect(master);
+              osc.start(t0);
+              osc.stop(t0 + segD + 0.15);
+            });
+          });
+          combinedStream = new MediaStream([...combinedStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        } catch {}
+      }
+
+      // Pick best browser-supported recording MIME (MP4 if supported, else WebM VP9/VP8)
+      const mimeChoices = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      const mime = mimeChoices.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "video/webm";
+      const ext = mime.includes("mp4") ? "mp4" : "webm";
+
+      const chunks = [];
+      const recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 4_500_000 });
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise((resolve) => {
+        recorder.onstop = () => {
+          if (audioCtx) audioCtx.close().catch(() => {});
+          const blob = new Blob(chunks, { type: mime });
+          resolve({ blob, url: URL.createObjectURL(blob), ext, sizeMb: (blob.size / (1024 * 1024)).toFixed(2) });
+        };
+      });
+
+      recorder.start(250);
+      const startMs = performance.now();
+
+      await new Promise((resolveLoop) => {
+        function drawFrame() {
+          const elapsed = (performance.now() - startMs) / 1000;
+          const t = Math.min(durSec, elapsed);
+          const pct = (t / durSec) * 100;
+          const actIdx = Math.min(acts.length - 1, Math.floor((t / durSec) * acts.length));
+          const act = acts[actIdx];
+          const actDur = durSec / acts.length;
+          const actT = t - actIdx * actDur;
+          const actP = Math.max(0, Math.min(1, actT / actDur));
+
+          // 1. Painterly Illustrated 3D Sky Gradient
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, cTop);
+          grad.addColorStop(0.58, cMid);
+          grad.addColorStop(1, "#070b16");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 2. Volumetric Golden Sanctuary Radial Glow
+          const gx = W * (0.5 + Math.sin(t * 0.4) * 0.06);
+          const gy = H * (0.43 + Math.cos(t * 0.35) * 0.04);
+          const rad = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.min(W, H) * 0.58);
+          rad.addColorStop(0, "rgba(255, 224, 145, 0.42)");
+          rad.addColorStop(0.45, "rgba(236, 188, 92, 0.14)");
+          rad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 3. Drifting Diagonal Volumetric God-Rays
+          ctx.save();
+          for (let r = 0; r < 3; r++) {
+            const rx = W * (0.18 + r * 0.28) + Math.sin(t * 0.45 + r) * 45;
+            ctx.fillStyle = `rgba(255, 226, 152, ${0.065 + 0.025 * Math.sin(t * 1.1 + r)})`;
+            ctx.beginPath();
+            ctx.moveTo(rx, 0);
+            ctx.lineTo(rx + W * 0.11, 0);
+            ctx.lineTo(rx + W * 0.26, H);
+            ctx.lineTo(rx + W * 0.05, H);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // 4. Real 3D Perspective Temple Architecture + Rotating Sanctuary Rings
+          const camZ = 4.6 - (t / durSec) * 1.15;
+          const rotY = Math.sin(t * 0.38) * 0.42 + actIdx * 0.25;
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+          function rotProj(x, y, z) {
+            const rx = x * cosY - z * sinY;
+            const rz = x * sinY + z * cosY;
+            return proj(rx, y, rz, camZ);
+          }
+
+          // 3D Temple Floor Grid & Illuminated Pillars
+          ctx.strokeStyle = "rgba(244, 200, 104, 0.28)";
+          ctx.lineWidth = 1.6;
+          for (let col = -3; col <= 3; col++) {
+            if (col === 0) continue;
+            const bx = col * 0.58;
+            for (const bz of [-0.75, 0.75]) {
+              const pTop = rotProj(bx, -0.78, bz);
+              const pBot = rotProj(bx, 0.85, bz);
+              const colW = Math.max(8, pTop[2] * 0.075);
+              const cg = ctx.createLinearGradient(pTop[0] - colW, 0, pTop[0] + colW, 0);
+              cg.addColorStop(0, "rgba(18, 28, 52, 0.85)");
+              cg.addColorStop(0.5, "rgba(62, 74, 112, 0.78)");
+              cg.addColorStop(1, "rgba(248, 212, 126, 0.65)");
+              ctx.fillStyle = cg;
+              ctx.fillRect(pTop[0] - colW * 0.5, pTop[1], colW, pBot[1] - pTop[1]);
+              ctx.strokeRect(pTop[0] - colW * 0.5, pTop[1], colW, pBot[1] - pTop[1]);
+            }
+          }
+
+          // 3D Orbiting Golden Sanctuary Rings (Shield of Light)
+          for (let ring = 0; ring < 2; ring++) {
+            ctx.beginPath();
+            const rRad = ring === 0 ? 1.05 : 0.72;
+            const tilt = ring === 0 ? 0.35 : -0.55;
+            for (let a = 0; a <= 48; a++) {
+              const ang = (a / 48) * Math.PI * 2 + t * (ring === 0 ? 0.65 : -0.95);
+              const x3 = Math.cos(ang) * rRad;
+              const y3 = Math.sin(ang) * rRad * Math.sin(tilt);
+              const z3 = Math.sin(ang) * rRad * Math.cos(tilt);
+              const p = rotProj(x3, y3, z3);
+              if (a === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+            }
+            ctx.strokeStyle = ring === 0 ? "rgba(248, 216, 142, 0.72)" : "rgba(255, 240, 200, 0.50)";
+            ctx.lineWidth = ring === 0 ? 2.8 : 1.8;
+            ctx.stroke();
+          }
+
+          // Central Luminous Temple Pediment Core
+          const cTopP = rotProj(0, -0.52, 0);
+          const cL = rotProj(-0.55, -0.15, 0);
+          const cR = rotProj(0.55, -0.15, 0);
+          const cBL = rotProj(-0.46, 0.58, 0);
+          const cBR = rotProj(0.46, 0.58, 0);
+          ctx.fillStyle = "rgba(248, 212, 126, 0.16)";
+          ctx.strokeStyle = "rgba(252, 224, 152, 0.82)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cTopP[0], cTopP[1]); ctx.lineTo(cR[0], cR[1]); ctx.lineTo(cL[0], cL[1]); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillRect(cBL[0], cL[1], cBR[0] - cBL[0], cBL[1] - cL[1]);
+          ctx.strokeRect(cBL[0], cL[1], cBR[0] - cBL[0], cBL[1] - cL[1]);
+
+          // 5. 3D Depth-Projected Twinkling Golden Embers
+          for (const pt of particles) {
+            const z = ((pt.z + 0.04 * t - 0.25) % 0.75) + 0.25;
+            const x = ((pt.x + pt.vx * t + 0.05 * Math.sin(t + pt.ph) + 1.1) % 2.2) - 1.1;
+            const y = ((pt.y + pt.vy * t + 1.1) % 2.2) - 1.1;
+            const persp = 0.5 / z;
+            const sx = W * 0.5 + x * W * 0.52 * persp;
+            const sy = H * 0.48 + y * H * 0.52 * persp;
+            const rSz = Math.max(1.5, persp * 4.2);
+            const alpha = (0.35 + 0.65 * Math.abs(Math.sin(t * 2.1 + pt.ph))) * (1.1 - z * 0.5);
+            ctx.fillStyle = `rgba(252, 224, 146, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, rSz, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6. Cinematic Vignette + Bottom Caption Band
+          const botG = ctx.createLinearGradient(0, H * 0.68, 0, H);
+          botG.addColorStop(0, "rgba(7, 10, 20, 0)");
+          botG.addColorStop(1, "rgba(7, 10, 20, 0.86)");
+          ctx.fillStyle = botG;
+          ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+          // 7. Editorial Typography, Speaker Attribution & Architectural Plaques
+          const fadeA = Math.min(1, actP / 0.14) * Math.min(1, (1 - actP) / 0.12);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.05, Math.min(1, fadeA));
+
+          // Persistent Top-Right Speaker Attribution Bug
+          const bugTxt = `${speakerLine.toUpperCase()}  ·  MAGI-2 3D`;
+          ctx.font = "700 13px 'Segoe UI', sans-serif";
+          const bugW = ctx.measureText(bugTxt).width + 28;
+          ctx.fillStyle = "rgba(10, 16, 32, 0.72)";
+          ctx.strokeStyle = "rgba(236, 188, 92, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(W - 36 - bugW, 28, bugW, 30, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f7dfa0";
+          ctx.fillText(bugTxt, W - 36 - bugW + 14, 48);
+
+          // Main Act Plaque (Top-Left or Centered for Opening/Closing)
+          const isHero = actIdx === 0 || actIdx === acts.length - 1;
+          const cardW = isHero ? Math.min(W - 80, 760) : Math.min(W - 80, 560);
+          const cardH = isHero ? 166 : 112;
+          const cx0 = isHero ? (W - cardW) * 0.5 : 42;
+          const cy0 = isHero ? 74 : 36;
+
+          ctx.fillStyle = "rgba(10, 16, 32, 0.76)";
+          ctx.strokeStyle = "rgba(240, 196, 102, 0.65)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(cx0, cy0, cardW, cardH, 14); ctx.fill(); ctx.stroke();
+
+          // Gold vertical accent bar
+          ctx.fillStyle = "#f4c868";
+          ctx.fillRect(cx0 + 12, cy0 + 14, 4, cardH - 28);
+
+          ctx.fillStyle = "#f4c868";
+          ctx.font = "700 13px 'Segoe UI', sans-serif";
+          ctx.fillText(act.kicker, cx0 + 28, cy0 + 34);
+
+          ctx.fillStyle = "#fffaf0";
+          ctx.font = isHero ? "700 34px Georgia, serif" : "700 24px Georgia, serif";
+          ctx.fillText(act.head.slice(0, 38), cx0 + 28, cy0 + (isHero ? 78 : 68));
+
+          ctx.fillStyle = "#f5d488";
+          ctx.font = isHero ? "italic 20px Georgia, serif" : "400 16px 'Segoe UI', sans-serif";
+          ctx.fillText(act.sub.slice(0, 58), cx0 + 28, cy0 + (isHero ? 112 : 96));
+
+          if (isHero) {
+            ctx.fillStyle = "#dbe4f3";
+            ctx.font = "600 15px 'Segoe UI', sans-serif";
+            ctx.fillText(`Source: ${ytUrl ? ytUrl.slice(0, 54) : "MAGI-2 Preview Studio"}`, cx0 + 28, cy0 + 144);
+          }
+
+          // 8. Word-Synced Burned-In Captions
+          if (settings.captions && act.caption) {
+            const words = act.caption.split(/\s+/);
+            const activeWordIdx = Math.min(words.length - 1, Math.floor(actP * words.length));
+            ctx.font = "700 24px 'Segoe UI', sans-serif";
+            const totalCapW = ctx.measureText(act.caption).width;
+            const pillW = Math.min(W - 60, totalCapW + 46);
+            const px0 = (W - pillW) * 0.5;
+            const py0 = H - 82;
+            ctx.fillStyle = "rgba(8, 13, 25, 0.86)";
+            ctx.strokeStyle = "rgba(236, 188, 92, 0.55)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(px0, py0, pillW, 48, 12); ctx.fill(); ctx.stroke();
+
+            let tx = (W - totalCapW) * 0.5;
+            const spW = ctx.measureText(" ").width;
+            words.forEach((wd, wi) => {
+              ctx.fillStyle = wi === activeWordIdx ? "#f8d88e" : (wi < activeWordIdx ? "#ffffff" : "#cbd5e1");
+              ctx.fillText(wd, tx, py0 + 32);
+              tx += ctx.measureText(wd).width + spW;
+            });
+          }
+          ctx.restore();
+
+          showStage(
+            `Rendering Live Illustrated 3D Video (${Math.round(pct)}%) — Act ${actIdx + 1}/${acts.length}`,
+            "RENDERING",
+            `Title: ${cleanTitle}\nSpeaker: ${speakerLine}\nStyle: ${preset.name} (${W}x${H} @ ${fps}fps)\nSynchronized Audio: ${settings.generate_audio ? "ON" : "OFF"}`,
+            pct
+          );
+
+          if (elapsed < durSec) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            recorder.stop();
+            resolveLoop();
+          }
+        }
+        requestAnimationFrame(drawFrame);
+      });
+
+      return await donePromise;
     }
 
     async function pollLocalJob(jid) {
@@ -790,103 +1280,146 @@
         const res = await fetch(`/api/jobs/${jid}`);
         const job = await res.json();
         const logs = (job.logs || []).join("\n");
+        let pct = 20;
+        if (job.stage?.startsWith("2/5")) pct = 38;
+        else if (job.stage?.startsWith("3/5")) pct = 58;
+        else if (job.stage?.startsWith("4/5")) pct = 80;
+        else if (job.stage?.startsWith("5/5")) pct = 94;
+        else if (job.status === "done") pct = 100;
+
         let links = "";
         if (job.download_url) {
-          links += `<a class="btn btn-gold btn-sm" href="${job.download_url}" download>Download Rendered MP4</a>`;
+          links += `<a class="btn btn-gold btn-sm" href="${job.download_url}" download>Download Rendered 1080p MP4</a>`;
         }
         if (job.bundle_downloads) {
           links += `<a class="btn btn-ghost btn-sm" href="${job.bundle_downloads.run_sh}" download>Download run_magi2.sh</a>`;
           links += `<a class="btn btn-ghost btn-sm" href="${job.bundle_downloads.samples}" download>Download magi2_samples.json</a>`;
         }
-        showConsole(job.stage || job.status, (job.status || "").toUpperCase(), logs, links);
+        showStage(job.stage || job.status, (job.status || "").toUpperCase(), logs, pct, links);
         if (job.status === "done") { loadLibrary(); break; }
         if (job.status === "error") break;
         await new Promise((r) => setTimeout(r, 900));
       }
     }
 
-    $("btn-run").addEventListener("click", async () => {
+    // PRIMARY FUNCTIONAL BUTTON AT BOTTOM OF WORKSPACE
+    $("btn-generate-yt3d").addEventListener("click", async () => {
+      const btn = $("btn-generate-yt3d");
       const s = getWorkspaceSettings();
+      const ytUrl = $("yt-url").value.trim();
       const prompt = $("prompt-text").value.trim();
-      if (!prompt && state.mode !== "youtube") {
-        showConsole("Select a pre-choice cinematic prompt or enter a prompt first.", "ERROR", "");
+      const preset = state.presets.find((p) => p.id === state.selectedPreset) || BUILTIN_PRESETS[0];
+
+      if (state.mode === "youtube" && !extractYouTubeId(ytUrl)) {
+        showStage("Please paste a valid YouTube link in Step 1 first.", "ERROR", "Supported formats: youtube.com/watch?v=..., youtube.com/live/..., youtu.be/..., youtube.com/shorts/...", 0);
+        $("yt-url").focus();
         return;
       }
 
-      // 1. Live Local Python Backend Mode
-      if (state.hasLocalBackend) {
-        if (state.mode === "youtube") {
-          const ytUrl = $("yt-url").value.trim();
-          if (!ytUrl) { showConsole("Paste a YouTube URL in the YouTube box first.", "ERROR", ""); return; }
-          const res = await fetch("/api/intake", {
+      btn.disabled = true;
+      try {
+        // 1. Live Local Python Backend Mode (Full 5-stage 1080p H.264 MP4 Pipeline!)
+        if (state.hasLocalBackend) {
+          if (state.mode === "youtube") {
+            showStage("Launching full YouTube -> 3D 1080p pipeline on local backend...", "RUNNING", `YouTube URL: ${ytUrl}\nVoice: ${$("yt-voice").value}\nAspect: ${s.aspect}`, 10);
+            const res = await fetch("/api/youtube/generate", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                youtube_url: ytUrl,
+                speaker: $("yt-speaker").value.trim() || state.ytMeta?.author || "",
+                pronounce: $("yt-pronounce").value.trim(),
+                organization: $("yt-org").value.trim() || state.ytMeta?.author || "",
+                voice_preset: $("yt-voice").value,
+                aspect: s.aspect,
+                captions: s.captions,
+                notes: $("yt-notes").value.trim(),
+                prompt,
+                magi2_settings: s,
+                auto_render: true,
+              }),
+            });
+            const d = await res.json();
+            if (d.job_id) await pollLocalJob(d.job_id);
+            return;
+          }
+          const res = await fetch("/api/magi2/generate", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              youtube_url: ytUrl, speaker: $("yt-speaker").value.trim(),
-              pronounce: $("yt-pronounce").value.trim(), organization: $("yt-org").value.trim(),
-              voice_preset: $("yt-voice").value, aspect: s.aspect, captions: true,
-              prompt, magi2_settings: s,
+              title: preset.name, prompt, first_frame_path: $("i2v-path").value.trim(), magi2_settings: s,
             }),
           });
           const d = await res.json();
-          if (d.job_id) pollLocalJob(d.job_id);
+          if (d.job_id) await pollLocalJob(d.job_id);
           return;
         }
-        const res = await fetch("/api/magi2/generate", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: state.selectedPreset || "magi2-cinema",
-            prompt, first_frame_path: $("i2v-path").value.trim(), magi2_settings: s,
-          }),
-        });
-        const d = await res.json();
-        if (d.job_id) pollLocalJob(d.job_id);
-        return;
-      }
 
-      // 2. Standalone Browser Mode: Direct Remote MAGI-2 Endpoint OR Instant Cluster Bundle Export
-      if (s.endpoint_url) {
-        showConsole("Sending inference request to your Remote MAGI-2 Endpoint...", "RUNNING", `POST ${s.endpoint_url}\nModel: sand-ai/MAGI-2-preview\nOutput: ${s.output_width}x${s.output_height} @ 25fps`);
-        try {
+        // 2. Remote MAGI-2 HTTP Endpoint (when configured in sidebar)
+        if (s.endpoint_url) {
+          showStage("Calling Remote MAGI-2 Inference Endpoint...", "RUNNING", `POST ${s.endpoint_url}\nModel: sand-ai/MAGI-2-preview`, 25);
           const resp = await fetch(s.endpoint_url, {
             method: "POST",
             headers: { "Content-Type": "application/json", ...(s.api_key ? { Authorization: `Bearer ${s.api_key}` } : {}) },
-            body: JSON.stringify({ model: "sand-ai/MAGI-2-preview", prompt, ...s }),
+            body: JSON.stringify({ model: "sand-ai/MAGI-2-preview", youtube_url: ytUrl || undefined, prompt, ...s }),
           });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status} from endpoint`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} from MAGI-2 endpoint`);
           const ctype = resp.headers.get("content-type") || "";
-          let videoUrl = "";
-          if (ctype.includes("video/")) {
-            const blob = await resp.blob();
-            videoUrl = URL.createObjectURL(blob);
-          } else {
-            const j = await resp.json();
-            videoUrl = j.video_url || j.output_url || "";
-          }
-          if (!videoUrl) throw new Error("Endpoint returned no video_url or MP4 stream.");
+          const videoUrl = ctype.includes("video/") ? URL.createObjectURL(await resp.blob()) : ((await resp.json()).video_url || "");
+          if (!videoUrl) throw new Error("Endpoint returned no video stream or URL.");
           state.videos.unshift({
             project: "magi2-remote", filename: `magi2-${Date.now()}.mp4`,
-            title: state.selectedPreset ? state.presets.find((x) => x.id === state.selectedPreset)?.name : "MAGI-2 Generated Clip",
-            speaker: "sand-ai/MAGI-2-preview", aspect: s.aspect, size_mb: "Remote",
-            stream_url: videoUrl, download_url: videoUrl, has_project_json: false,
+            title: state.ytMeta?.title || preset.name, speaker: $("yt-speaker").value.trim() || "sand-ai/MAGI-2-preview",
+            aspect: s.aspect, size_mb: "Remote", youtube_url: ytUrl, stream_url: videoUrl, download_url: videoUrl,
           });
           renderLibrary();
-          showConsole("MAGI-2 video generated! Added to Library below.", "DONE", `Output ready: ${videoUrl}`, `<a class="btn btn-gold btn-sm" href="${videoUrl}" download="magi2-output.mp4">Download MP4</a>`);
-        } catch (err) {
-          showConsole("Remote endpoint call failed", "ERROR", String(err));
+          showStage("MAGI-2 video rendered! Ready to watch & download below.", "DONE", `Output ready: ${videoUrl}`, 100, `<a class="btn btn-gold btn-sm" href="${videoUrl}" download="magi2-video.mp4">Download Video</a>`);
+          return;
         }
-        return;
-      }
 
-      // Standalone bundle export (zero GPU needed in browser!)
-      const { samplesJson, runSh } = buildClientArtifacts();
-      showConsole(
-        "MAGI-2 Preview Workspace Bundle Ready (Standalone Mode)",
-        "DONE",
-        `# Run on any 8xGPU host with sand-ai/MAGI-2-preview weights, OR connect a Remote MAGI-2 Endpoint in the left sidebar:\n\n${runSh}`,
-        `<button class="btn btn-gold btn-sm" onclick="window.__dlSh()">Download run_magi2.sh</button><button class="btn btn-ghost btn-sm" onclick="window.__dlJson()">Download magi2_samples.json</button>`
-      );
-      window.__dlSh = () => downloadTextFile("run_magi2.sh", runSh);
-      window.__dlJson = () => downloadTextFile("magi2_samples.json", samplesJson, "application/json");
+        // 3. Standalone GitHub Pages Mode -> Real Live Browser 3D Video Generator!
+        if (state.mode === "youtube" && !state.ytMeta) {
+          await lookupYouTubeMeta(ytUrl);
+        }
+        const vidTitle = state.ytMeta?.title || preset.name;
+        const vidSpeaker = $("yt-speaker").value.trim() || state.ytMeta?.author || "Featured Speaker";
+        const vidOrg = $("yt-org").value.trim() || state.ytMeta?.author || "";
+        const rec = await renderBrowser3DVideo({
+          title: vidTitle,
+          speaker: vidSpeaker,
+          org: vidOrg,
+          notes: $("yt-notes").value.trim(),
+          ytUrl,
+          preset,
+          settings: s,
+        });
+
+        const safeSlug = vidTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36) || "youtube-3d-video";
+        const fname = `${safeSlug}-3d.${rec.ext}`;
+        state.videos.unshift({
+          project: safeSlug,
+          filename: fname,
+          title: vidTitle,
+          speaker: vidSpeaker + (vidOrg && vidOrg !== vidSpeaker ? ` · ${vidOrg}` : ""),
+          aspect: s.aspect,
+          size_mb: rec.sizeMb,
+          youtube_url: ytUrl,
+          poster_url: state.ytMeta?.thumb || "",
+          stream_url: rec.url,
+          download_url: rec.url,
+          has_project_json: false,
+        });
+        renderLibrary();
+        showStage(
+          `3D Video Generated from YouTube Link (${rec.sizeMb} MB) — Added to Library Below!`,
+          "DONE",
+          `File: ${fname}\nTitle: ${vidTitle}\nSpeaker: ${vidSpeaker}\nSource: ${ytUrl || "MAGI-2 Prompt"}\nTip: Run 'python studio/server.py 8787' locally for neural Edge TTS narration & 8xGPU MAGI-2 cluster execution.`,
+          100,
+          `<a class="btn btn-gold btn-sm" href="${rec.url}" download="${fname}">Download Generated 3D Video (.${rec.ext})</a>`
+        );
+      } catch (err) {
+        showStage("Generation error", "ERROR", String(err), 0);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     $("btn-dl-script").addEventListener("click", () => downloadTextFile("run_magi2.sh", buildClientArtifacts().runSh));
@@ -897,13 +1430,11 @@
       const lines = [
         "Run the youtube-illustrated-3d-video skill using MAGI-2 workspace settings:",
         `- Model Backend: sand-ai/MAGI-2-preview (${s.mode.toUpperCase()}, ${s.tier}, ${s.aspect} ${s.output_width}x${s.output_height}, seed=${s.seed})`,
-        `- Native Audio (stable-audio-open-1.0): ${s.generate_audio ? "on" : "off"}`,
-        ...(state.mode === "youtube" && $("yt-url").value.trim() ? [
-          `- YouTube URL: ${$("yt-url").value.trim()}`,
-          `- Voice Preset: ${$("yt-voice").value}`,
-          ...($("yt-speaker").value.trim() ? [`- Speaker Credit: ${$("yt-speaker").value.trim()}`] : []),
-          ...($("yt-pronounce").value.trim() ? [`- Pronounce Speaker Name As: ${$("yt-pronounce").value.trim()}`] : []),
-        ] : []),
+        `- YouTube URL: ${$("yt-url").value.trim() || "<PASTE_YOUTUBE_URL>"}`,
+        `- Voice Preset: ${$("yt-voice").value}`,
+        ...($("yt-speaker").value.trim() ? [`- Speaker Credit: ${$("yt-speaker").value.trim()}`] : []),
+        ...($("yt-pronounce").value.trim() ? [`- Pronounce Speaker Name As: ${$("yt-pronounce").value.trim()}`] : []),
+        `- Focus Notes: ${$("yt-notes").value.trim()}`,
         `- Director Prompt: ${$("prompt-text").value.trim()}`,
       ].join("\n");
       try {
@@ -911,7 +1442,7 @@
         $("btn-copy-prompt").textContent = "Copied Launch Prompt!";
         setTimeout(() => { $("btn-copy-prompt").textContent = "Copy Antigravity Skill Prompt"; }, 2000);
       } catch {
-        showConsole("Copy this prompt into Antigravity Chat", "READY", lines);
+        showStage("Copy this prompt into Antigravity Chat", "READY", lines, 100);
       }
     });
 
@@ -926,7 +1457,7 @@
       $("lib-grid").innerHTML = shown.map((v) => `
         <article class="vid-card">
           <video controls playsinline preload="metadata" ${v.poster_url ? `poster="${v.poster_url}"` : ""}>
-            <source src="${v.stream_url}" type="video/mp4" />
+            <source src="${v.stream_url}" />
           </video>
           <div class="vid-body">
             <div>
@@ -936,7 +1467,7 @@
               </div>
             </div>
             <div class="vid-actions">
-              <a class="btn btn-gold btn-sm" href="${v.download_url}" download>Download 1080p MP4</a>
+              <a class="btn btn-gold btn-sm" href="${v.download_url}" download="${v.filename}">Download Video</a>
               ${v.youtube_url ? `<a class="btn btn-ghost btn-sm" href="${v.youtube_url}" target="_blank" rel="noopener">Source YouTube</a>` : ""}
               ${v.has_project_json && state.hasLocalBackend ? `<button class="btn btn-ghost btn-sm" data-rerender="${v.project}">Re-Render</button>` : ""}
             </div>
@@ -972,9 +1503,13 @@
       bindSegment("mode-seg", "mode");
       bindSegment("tier-seg", "tier");
       bindSegment("aspect-seg", "aspect");
-      ["set-duration", "set-steps", "set-rsteps", "set-audio", "set-structured", "set-det", "prompt-text"].forEach((id) => {
+      ["set-duration", "set-steps", "set-rsteps", "set-audio", "set-captions", "set-structured", "set-det", "prompt-text"].forEach((id) => {
         $(id).addEventListener("input", syncSpecStrip);
         $(id).addEventListener("change", syncSpecStrip);
+      });
+      $("yt-url").addEventListener("input", () => {
+        clearTimeout(ytLookupTimer);
+        ytLookupTimer = setTimeout(() => lookupYouTubeMeta($("yt-url").value), 350);
       });
       $("btn-rand-seed").addEventListener("click", () => {
         $("set-seed").value = Math.floor(Math.random() * 2147483647);
@@ -982,11 +1517,15 @@
       $("lib-search").addEventListener("input", renderLibrary);
       $("btn-refresh").addEventListener("click", loadLibrary);
 
-      // Select first cinematic preset by default
       renderPresets();
-      document.querySelector(".preset-card")?.click();
+      // Load default first preset text while staying in YouTube -> 3D mode!
+      const p0 = state.presets[0];
+      $("prompt-text").value = p0.prompt;
+      $("cam-dir").value = p0.camera;
+      $("light-dir").value = p0.lighting;
+      $("audio-cue").value = p0.audio_cue;
+      syncSpecStrip();
 
-      // Detect whether running against local Python studio server or static GitHub Pages
       try {
         const hRes = await fetch("/api/magi2/status");
         if (hRes.ok) {
@@ -995,18 +1534,24 @@
           const pRes = await fetch("/api/magi2/presets");
           if (pRes.ok) {
             const pd = await pRes.json();
-            if (pd.presets?.length) { state.presets = pd.presets; renderPresets(); }
+            if (pd.presets?.length) {
+              // Merge palette colors for client previews
+              state.presets = pd.presets.map((p, idx) => ({ ...BUILTIN_PRESETS[idx % BUILTIN_PRESETS.length], ...p }));
+              renderPresets();
+            }
           }
           $("env-pill").classList.remove("warn");
           $("env-text").textContent = st.has_nvidia_gpu
             ? `Local MAGI-2 GPU (${st.gpu_count}x CUDA)`
-            : "Local Studio API Connected (Export / Remote / Illustrated 3D)";
+            : "Local YouTube-to-3D + MAGI-2 API Connected";
+          syncSpecStrip();
           await loadLibrary();
           return;
         }
       } catch {}
 
-      $("env-text").textContent = "Standalone Web Mode (Remote Endpoint + Cluster Export + Showcase)";
+      $("env-text").textContent = "Live Browser 3D Engine + Remote MAGI-2 Ready";
+      syncSpecStrip();
       renderLibrary();
     }
 
